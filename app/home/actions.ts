@@ -2,12 +2,12 @@
 import { revalidatePath } from "next/cache";
 import { SIZES, type Size, dateLabel, fits, timeLabel, validSlot } from "@/lib/data";
 import { sql } from "@/lib/db";
+import { isId } from "@/lib/guard";
 import { requireRole } from "@/lib/session";
 
 export type Result = { ok: true; id?: string } | { ok: false; error: string };
 const no = (error: string): Result => ({ ok: false, error });
 const yes = (id?: string): Result => { revalidatePath("/home"); return { ok: true, id }; };
-const isId = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v);
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const clash = (e: unknown): string | null => {
   const { code, constraint } = (e ?? {}) as { code?: string; constraint?: string };
@@ -74,8 +74,9 @@ export async function rescheduleBooking(id: string, date: string, time: string):
   try {
     const rows = await sql`
       with b as (update bookings set starts_at = (${date}::date + ${time}::time) at time zone 'Asia/Manila', ends_at = (${date}::date + ${time}::time) at time zone 'Asia/Manila' + (ends_at - starts_at)
-        where id = ${id} and customer_id = ${me.id} and status in ('requested', 'confirmed') returning id),
-      n as (insert into notifications (user_id, booking_id, title, body) select ${me.id}, id, 'Booking moved', ${`Now on ${dateLabel(date)}, ${timeLabel(time)}`} from b)
+        where id = ${id} and customer_id = ${me.id} and status in ('requested', 'confirmed') returning id, cleaner_id),
+      n as (insert into notifications (user_id, booking_id, title, body) select ${me.id}, id, 'Booking moved', ${`Now on ${dateLabel(date)}, ${timeLabel(time)}`} from b
+        union all select cleaner_id, id, 'Customer moved a job', ${`Now on ${dateLabel(date)}, ${timeLabel(time)}`} from b where cleaner_id is not null)
       select id from b`;
     return rows.length ? yes() : no("This booking can’t be moved anymore.");
   } catch (e) {
@@ -89,8 +90,9 @@ export async function cancelBooking(id: string): Promise<Result> {
   if (!isId(id)) return no("Booking not found.");
   const rows = await sql`
     with b as (update bookings set status = 'cancelled', cancel_reason = 'Cancelled by customer'
-      where id = ${id} and customer_id = ${me.id} and status in ('requested', 'confirmed') returning id),
-    n as (insert into notifications (user_id, booking_id, title, body) select ${me.id}, id, 'Booking cancelled', 'You were not charged.' from b)
+      where id = ${id} and customer_id = ${me.id} and status in ('requested', 'confirmed') returning id, cleaner_id, starts_at),
+    n as (insert into notifications (user_id, booking_id, title, body) select ${me.id}, id, 'Booking cancelled', 'You were not charged.' from b
+      union all select cleaner_id, id, 'Job cancelled by the customer', to_char(starts_at at time zone 'Asia/Manila', 'Dy, Mon FMDD, FMHH12:MI AM') from b where cleaner_id is not null)
     select id from b`;
   return rows.length ? yes() : no("This booking can’t be cancelled anymore.");
 }

@@ -1,5 +1,5 @@
 "use client";
-import { CheckCircle, Hourglass, IdentificationCard, Prohibit, SignOut } from "@phosphor-icons/react";
+import { Hourglass, IdentificationCard, Prohibit, SignOut } from "@phosphor-icons/react";
 import { useActionState } from "react";
 import { signOut } from "@/app/auth/actions";
 import { apply } from "@/app/cleaner/actions";
@@ -24,7 +24,6 @@ export function Apply() {
 
 const INFO = {
   pending: { Icon: Hourglass, title: "We’re reviewing your application", body: "You’ll be able to take jobs once an admin approves you." },
-  approved: { Icon: CheckCircle, title: "You’re approved", body: "Your assigned jobs will show here." },
   suspended: { Icon: Prohibit, title: "Your account is on hold", body: "You can’t take jobs right now. Contact support for help." },
 };
 export function CleanerHome({ name, status }: { name: string; status: keyof typeof INFO }) {
