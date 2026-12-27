@@ -8,6 +8,7 @@ import { dateLabel, peso, timeLabel } from "@/lib/data";
 import type { Job } from "@/lib/ops";
 import { Act, AutoRefresh } from "./act";
 import { Phone } from "./auth";
+import { JobPhotos } from "./photos";
 import { Badge, Press, TopBar, ease } from "./ui";
 
 const STEP = { confirmed: ["on_the_way", "I’m on the way"], on_the_way: ["cleaning", "Start cleaning"], cleaning: ["done", "Finish clean"] } as Record<string, [string, string]>;
@@ -22,6 +23,10 @@ function JobCard({ j }: { j: Job }) {
       <p className="flex gap-2"><MapPin size={20} weight="fill" className="mt-0.5 shrink-0 text-leaf" /><span><b>{j.building}</b><span className="block text-[15px] text-mute">{j.unit}, for {j.customer}</span></span></p>
       {j.notes && j.status !== "done" && <p className="flex gap-2 text-[15px]"><DoorOpen size={20} className="mt-0.5 shrink-0 text-leaf" /><span className="min-w-0 break-words">{j.notes}</span></p>}
       <p className="flex gap-2"><Money size={20} className="mt-0.5 shrink-0 text-leaf" /><span><b>{j.service}</b>, <span className="num">{peso(j.total)}</span> cash{j.extras && <span className="block text-[15px] text-mute">Extras: {j.extras}</span>}</span></p>
+      {j.status !== "confirmed" && <div className="grid gap-2">
+        <JobPhotos jobId={j.id} kind="before" photos={j.photos} canAdd={j.status !== "done"} canRemove={j.status !== "done"} />
+        <JobPhotos jobId={j.id} kind="after" photos={j.photos} canAdd={j.status !== "on_the_way"} canRemove={j.status !== "done"} />
+      </div>}
       {j.status === "done" ? (j.paid ? <p className="flex items-center gap-1.5 font-semibold text-leaf"><CheckCircle size={20} weight="fill" />Cash received{j.rating !== null && <span className="ml-auto flex items-center gap-1 text-ink"><Star size={17} weight="fill" className="text-[#d9a400]" />{j.rating}</span>}</p>
         : <Act action={cashReceived} values={{ id: j.id }} label={`I received ${peso(j.total)} cash`} name={j.number} className={big} />) : <>
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="h-9 w-fit text-[15px] font-semibold underline">{open ? "Hide checklist" : "Show checklist"}</button>

@@ -55,7 +55,9 @@ export async function setCleanerStatus(_: FormResult, f: FormData): Promise<Form
   const id = f.get("id"), status = f.get("status");
   if (!isId(id) || (status !== "approved" && status !== "suspended")) return { error: "Cleaner not found." };
   if (status === "approved") {
-    await sql`update cleaners set status = 'approved', reviewed_by = ${admin.id}, reviewed_at = now() where id = ${id}`;
+    const rows = await sql`update cleaners set status = 'approved', reviewed_by = ${admin.id}, reviewed_at = now()
+      where id = ${id} and id_document_key is not null and nbi_clearance_key is not null returning id`;
+    if (!rows.length) return { error: "ID and NBI clearance are needed first." };
   } else {
     // Jobs that haven't started go back to the assign list, so no customer is left waiting.
     await sql`

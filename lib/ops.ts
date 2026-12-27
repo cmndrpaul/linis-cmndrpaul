@@ -1,10 +1,10 @@
 import "server-only";
 import { sql } from "./db";
-import type { Status } from "./data";
+import type { JobPhoto, Status } from "./data";
 
 export type AdminBooking = {
   id: string; number: string; date: string; time: string; ends: string; overdue: boolean; status: Status; service: string; extras: string; total: number; paid: boolean;
-  customer: string; place: string; notes: string; cleanerId: string | null; cleaner: string | null; cleaners: { id: string; name: string; free: boolean }[];
+  customer: string; place: string; notes: string; cleanerId: string | null; cleaner: string | null; cleaners: { id: string; name: string; free: boolean }[]; photos: JobPhoto[];
 };
 export type View = "assign" | "upcoming" | "past";
 
@@ -17,7 +17,7 @@ export async function adminBookings(view: View) {
           b.starts_at <= now() as overdue, b.status, s.name as service, b.total_pesos as total, b.payment_status = 'paid' as paid,
           coalesce((select string_agg(a.name, ', ' order by a.name) from booking_addons x join addons a on a.id = x.addon_id where x.booking_id = b.id), '') as extras,
           p.full_name as customer, concat_ws(', ', g.name, u.tower, 'Unit ' || u.number, u.size::text) as place, coalesce(u.access_notes, '') as notes,
-          b.cleaner_id as "cleanerId", c.full_name as cleaner,
+          b.cleaner_id as "cleanerId", c.full_name as cleaner, coalesce((select json_agg(json_build_object('id', f.id, 'kind', f.kind) order by f.created_at) from booking_photos f where f.booking_id = b.id), '[]') as photos,
           case when b.status in ('requested', 'confirmed') then (select coalesce(json_agg(json_build_object('id', k.id, 'name', q.full_name, 'free', not exists (
               select 1 from bookings o where o.cleaner_id = k.id and o.id <> b.id and o.status <> 'cancelled' and tstzrange(o.starts_at, o.ends_at) && tstzrange(b.starts_at, b.ends_at))) order by q.full_name), '[]')
             from cleaners k join profiles q on q.id = k.id where k.status = 'approved') else '[]' end as cleaners
@@ -32,7 +32,7 @@ export async function adminBookings(view: View) {
 
 export type Job = {
   id: string; number: string; date: string; time: string; ends: string; today: boolean; status: Status; service: string; extras: string; includes: string[]; total: number; paid: boolean;
-  customer: string; building: string; unit: string; notes: string; rating: number | null;
+  customer: string; building: string; unit: string; notes: string; rating: number | null; photos: JobPhoto[];
 };
 export async function cleanerJobs(cleanerId: string) {
   const [jobs, updates, sums] = await sql.transaction([
@@ -41,7 +41,8 @@ export async function cleanerJobs(cleanerId: string) {
           (b.starts_at at time zone 'Asia/Manila')::date <= (now() at time zone 'Asia/Manila')::date as today,
           b.status, s.name as service, s.includes, b.total_pesos as total, b.payment_status = 'paid' as paid, split_part(p.full_name, ' ', 1) as customer,
           coalesce((select string_agg(a.name, ', ' order by a.name) from booking_addons x join addons a on a.id = x.addon_id where x.booking_id = b.id), '') as extras,
-          g.name as building, concat_ws(', ', u.tower, 'Floor ' || u.floor, 'Unit ' || u.number, u.size::text) as unit, coalesce(u.access_notes, '') as notes, r.rating
+          g.name as building, concat_ws(', ', u.tower, 'Floor ' || u.floor, 'Unit ' || u.number, u.size::text) as unit, coalesce(u.access_notes, '') as notes, r.rating,
+          coalesce((select json_agg(json_build_object('id', f.id, 'kind', f.kind) order by f.created_at) from booking_photos f where f.booking_id = b.id), '[]') as photos
         from bookings b join services s on s.id = b.service_id join profiles p on p.id = b.customer_id
           join units u on u.id = b.unit_id join buildings g on g.id = u.building_id left join reviews r on r.booking_id = b.id
         where b.cleaner_id = ${cleanerId} and b.status <> 'cancelled'

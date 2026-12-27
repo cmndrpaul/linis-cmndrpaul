@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Act, AutoRefresh } from "@/components/act";
 import { AdminFrame } from "@/components/admin";
+import { Thumbs } from "@/components/photos";
 import { Badge } from "@/components/ui";
 import { canChange, dateLabel, peso, timeLabel } from "@/lib/data";
 import { type View, adminBookings } from "@/lib/ops";
@@ -26,6 +27,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
             <div className="min-w-0"><p className="font-bold">{b.service} <span className="num font-semibold text-mute">{peso(b.total)}</span></p>{b.extras && <p className="text-sm text-mute">{b.extras}</p>}
               {b.status === "done" && <p className={`text-sm font-semibold ${b.paid ? "text-leaf" : "text-rust"}`}>{b.paid ? "Cash received" : "Not paid yet"}</p>}</div>
             <div className="min-w-0"><p className="font-semibold">{b.customer}</p><p className="text-sm text-mute">{b.place}</p>{b.notes && <p className="break-words text-sm text-mute">Access: {b.notes}</p>}</div>
+            {b.photos.length > 0 && <div className="flex flex-wrap gap-x-5 gap-y-1 md:order-last md:col-span-4">{(["before", "after"] as const).map((k) => { const l = b.photos.filter((p) => p.kind === k); return l.length > 0 && <div key={k}><p className="text-sm font-semibold">{k === "before" ? "Before" : "After"}</p><Thumbs photos={l} label={k === "before" ? "Before" : "After"} /></div>; })}</div>}
             <div className="grid gap-1.5 md:w-80">
               {(view !== "assign" || (b.overdue && !b.cleaner)) && <div className="flex items-center gap-2">{view !== "assign" && <Badge status={b.status} />}<span className="truncate text-sm font-semibold">{b.cleaner}</span>{b.overdue && b.status === "requested" && <span className="text-sm font-semibold text-rust">Start time has passed</span>}</div>}
               {canChange(b.status) && !b.overdue && (b.cleaners.length ? (

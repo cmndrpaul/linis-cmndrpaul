@@ -21,3 +21,11 @@ Set `DB_OVER_WEBSOCKET=1` for these where only web traffic is allowed.
 - Use your own Google OAuth keys and email sender; Neon's shared ones are for development
 - Turn on email verification, and build the code entry screen for it
 - Add the live address to Neon Auth's trusted domains
+
+## Photos
+
+Cleaner documents and before/after photos go to the private `uploads` bucket in Neon. The database only keeps each file's key.
+Photos can be up to 5 MB. The server saves them as WebP, at most 1600 px, without location data.
+
+On Vercel, add the four `STORAGE_*` variables from `.env.example`. Copy their values from the matching `AWS_*` lines in `.env.local`
+(`STORAGE_ENDPOINT` is `AWS_ENDPOINT_URL_S3`).

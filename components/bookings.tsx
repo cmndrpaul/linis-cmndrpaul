@@ -6,6 +6,7 @@ import { cancelBooking, rateBooking, rescheduleBooking } from "@/app/home/action
 import { type Booking, STEPS, canChange, dateLabel, dayAt, fits, hrs, isPast as past, peso, timeLabel, unitLabel } from "@/lib/data";
 import { useApp } from "@/lib/store";
 import { SlotPicker } from "./book";
+import { Thumbs } from "./photos";
 import { Badge, Photo, Press, Primary, Quiet, Sheet, TopBar, ease } from "./ui";
 
 export function Bookings() {
@@ -87,6 +88,7 @@ export function StatusScreen({ bookingId }: { bookingId: string }) {
               </li>); })}
           </ol>)}
         {b.status === "done" && <Rate b={b} />}
+        {b.photos.length > 0 && <section aria-label="Photos" className="mt-3 grid gap-2 rounded-2xl bg-white p-3">{(["before", "after"] as const).map((k) => { const l = b.photos.filter((p) => p.kind === k); return l.length > 0 && <div key={k} className="grid gap-1"><p className="text-sm font-semibold">{k === "before" ? "Before" : "After"}</p><Thumbs photos={l} label={k === "before" ? "Before" : "After"} /></div>; })}</section>}
         <div className="mt-3 grid gap-2 rounded-2xl bg-white p-3 text-[15px]">
           <p className="flex gap-2.5"><CalendarBlank size={20} className="shrink-0 text-leaf" />{dateLabel(b.date)}, {timeLabel(b.time)} ({hrs(b.minutes)})</p>
           <p className="flex gap-2.5"><DoorOpen size={20} className="shrink-0 text-leaf" /><span>{unitLabel(b.unit)}{b.unit.notes && <span className="block text-mute">{b.unit.notes}</span>}</span></p>
