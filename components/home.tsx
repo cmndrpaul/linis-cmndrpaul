@@ -6,6 +6,7 @@ import { SIZES, type Service, type Size, dateLabel, hrs, isPast, peso, timeLabel
 import { useApp } from "@/lib/store";
 import { UnitPicker } from "./units";
 import { Badge, Chip, Photo, Press, Price, TopBar, Primary, ease, serviceIcon } from "./ui";
+import { pageTitle } from "@/lib/styles";
 
 function Rating({ s, count = false }: { s: Service; count?: boolean }) {
   if (s.rating === null) return null;
@@ -25,7 +26,7 @@ export function Home() {
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white"><MapPin size={19} weight="fill" className="text-leaf" /></span>
           <span className="truncate font-bold">{unit ? unitLabel(unit) : "Add your condo unit"}</span><CaretDown size={15} weight="bold" className="shrink-0" />
         </Press>
-        <h1 className="mt-2 text-balance text-[26px] font-bold leading-tight tracking-tight">What needs cleaning, {user.name.split(" ")[0]}?</h1>
+        <h1 className={`mt-2 text-balance ${pageTitle}`}>What needs cleaning, {user.name.split(" ")[0]}?</h1>
         <label className="mt-2.5 flex h-11 items-center gap-2 rounded-full border border-line bg-white px-4">
           <MagnifyingGlass size={19} className="text-mute" />
           <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search services" placeholder="Search grout, windows, dust" className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-mute" />

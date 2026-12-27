@@ -4,6 +4,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, use
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { PHOTOS, type Status, peso } from "@/lib/data";
+import { innerTitle, pageTitle } from "@/lib/styles";
 
 export const ease = [0.22, 1, 0.36, 1] as const;
 const ICONS: Record<string, Icon> = { regular: Broom, deep: Sparkle, move: Package, reno: HardHat };
@@ -44,9 +45,9 @@ export function Price({ value, className = "" }: { value: number; className?: st
 
 export function TopBar({ title, onBack, right }: { title: string; onBack?: () => void; right?: React.ReactNode }) {
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 px-3">
+    <header className={`flex shrink-0 items-center gap-2 px-3 ${onBack ? "h-14" : "h-16"}`}>
       {onBack && <Press onClick={onBack} aria-label="Go back" className="grid size-11 place-items-center rounded-full bg-white/70"><ArrowLeft size={20} weight="bold" /></Press>}
-      <h1 className={`flex-1 truncate text-xl font-bold ${onBack ? "" : "pl-1"}`}>{title}</h1>
+      <h1 className={`flex-1 truncate ${onBack ? innerTitle : `pl-1 ${pageTitle}`}`}>{title}</h1>
       {right}
     </header>
   );

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { resendCode, signIn, signUp, verifyEmail } from "@/app/auth/actions";
 import { authClient } from "@/lib/auth/client";
+import { innerTitle } from "@/lib/styles";
 import { Field, Photo, Primary, Quiet, ease } from "./ui";
 
 export function Phone({ children }: { children: React.ReactNode }) {
@@ -14,7 +15,7 @@ export function PageBar({ title, back }: { title: string; back: string }) {
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 px-3">
       <Link href={back} aria-label="Go back" className="grid size-11 place-items-center rounded-full bg-white/70"><ArrowLeft size={20} weight="bold" /></Link>
-      <h1 className="truncate text-xl font-bold">{title}</h1>
+      <h1 className={`truncate ${innerTitle}`}>{title}</h1>
     </header>
   );
 }

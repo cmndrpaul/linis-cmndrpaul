@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { signOut } from "@/app/auth/actions";
-import { floatingBar, floatingItem } from "@/lib/styles";
+import { floatingBar, floatingItem, pageTitle } from "@/lib/styles";
 import { ease } from "./ui";
 
 const TABS = [
@@ -43,8 +43,8 @@ export function AdminShell({ counts, email, children }: { counts: { assign: numb
             <button className="flex h-11 w-full items-center gap-3 rounded-xl px-3 font-semibold text-mute transition-colors duration-150 hover:bg-[#eef5f2] hover:text-ink"><SignOut size={22} />Log out</button></form>
         </motion.aside>
 
-        <header className="sticky top-0 z-10 flex h-14 items-center justify-between bg-[#eef5f2] pl-4 pr-2 lg:static lg:h-16 lg:px-6">
-          <h1 className="text-xl font-bold lg:text-2xl">{title}</h1>
+        <header className="sticky top-0 z-10 flex h-16 items-center justify-between bg-[#eef5f2] pl-3 pr-2 sm:pl-4 lg:static lg:px-6">
+          <h1 className={pageTitle}>{title}</h1>
           <form action={signOut} className="lg:hidden"><button aria-label="Log out" className="grid size-11 place-items-center rounded-full"><SignOut size={22} weight="bold" /></button></form>
         </header>
         <main className="mx-auto max-w-6xl px-3 pb-28 sm:px-4 lg:mx-0 lg:px-6 lg:pb-6">{children}</main>
