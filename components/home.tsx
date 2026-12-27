@@ -20,7 +20,7 @@ export function Home() {
   const list = services.filter((s) => (s.name + s.blurb + s.includes.join()).toLowerCase().includes(q.trim().toLowerCase()));
   return (
     <>
-      <div className="noscroll flex-1 overflow-y-auto px-4 pb-4 pt-3">
+      <div className="noscroll flex-1 overflow-y-auto px-4 pb-28 pt-3">
         <Press onClick={() => setPick(true)} className="flex h-11 max-w-full items-center gap-2">
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white"><MapPin size={19} weight="fill" className="text-leaf" /></span>
           <span className="truncate font-bold">{unit ? unitLabel(unit) : "Add your condo unit"}</span><CaretDown size={15} weight="bold" className="shrink-0" />

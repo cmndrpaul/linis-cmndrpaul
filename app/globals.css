@@ -25,6 +25,12 @@ input, textarea { font-size: 16px; }
 .noscroll::-webkit-scrollbar { display: none; }
 .num { font-variant-numeric: tabular-nums; }
 
+/* The floating bar on phones: our white nav color as frosted glass. */
+@layer components {
+  .glass { background: rgb(255 255 255 / .72); backdrop-filter: blur(18px) saturate(1.6); border: 1px solid rgb(255 255 255 / .85); box-shadow: 0 10px 28px -8px rgb(23 33 30 / .3), inset 0 1px 0 #fff; }
+}
+@media (prefers-reduced-transparency: reduce) { .glass { background: #fff; backdrop-filter: none; } }
+
 /* Full screen on phones, a phone frame on larger screens. */
 .stage { height: 100dvh; display: grid; place-items: center; }
 .phone { position: relative; width: 100%; height: 100%; overflow: hidden; background: linear-gradient(175deg, #f6f2c4 0, #e3f3e8 26%, #e6f2fb 100%); }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { signOut } from "@/app/auth/actions";
+import { floatingBar, floatingItem } from "@/lib/styles";
 import { ease } from "./ui";
 
 const TABS = [
@@ -46,10 +47,10 @@ export function AdminShell({ counts, email, children }: { counts: { assign: numb
           <h1 className="text-xl font-bold lg:text-2xl">{title}</h1>
           <form action={signOut} className="lg:hidden"><button aria-label="Log out" className="grid size-11 place-items-center rounded-full"><SignOut size={22} weight="bold" /></button></form>
         </header>
-        <main className="mx-auto max-w-6xl px-3 pb-24 sm:px-4 lg:mx-0 lg:px-6 lg:pb-6">{children}</main>
+        <main className="mx-auto max-w-6xl px-3 pb-28 sm:px-4 lg:mx-0 lg:px-6 lg:pb-6">{children}</main>
 
-        <motion.nav layoutRoot aria-label="Admin" className="fixed inset-x-0 bottom-0 z-20 grid h-16 grid-cols-4 border-t border-line bg-white lg:hidden">{tabs.map(({ href, label, Icon, on, n }) => (
-          <Link key={href} href={href} onClick={go(href)} aria-current={on ? "page" : undefined} className={`flex flex-col items-center justify-center gap-0.5 text-[13px] font-semibold ${on ? "" : "text-mute"}`}>
+        <motion.nav layoutRoot aria-label="Admin" className={`fixed ${floatingBar} lg:hidden`}>{tabs.map(({ href, label, Icon, on, n }) => (
+          <Link key={href} href={href} onClick={go(href)} aria-current={on ? "page" : undefined} className={`${floatingItem} ${on ? "" : "text-[#3f4d48]"}`}>
             <span className="relative grid h-7 w-12 place-items-center">
               {on && <motion.span layoutId="admin-bottom" transition={move} className="absolute inset-0 rounded-full bg-sun" />}
               <Icon size={22} weight={on ? "fill" : "regular"} className="relative" />

@@ -19,7 +19,7 @@ export function Bookings() {
       <div className="mx-4 grid grid-cols-2 rounded-full bg-white p-1">
         {(["Upcoming", "Past"] as const).map((t) => <button key={t} type="button" aria-pressed={t === tab} onClick={() => setTab(t)} className="relative h-10 rounded-full text-center font-semibold">{t === tab && <motion.span layoutId="seg" transition={{ duration: 0.25, ease }} className="absolute inset-0 rounded-full bg-sun" />}<span className="relative">{t}</span></button>)}
       </div>
-      <div className="noscroll flex-1 overflow-y-auto p-4 pt-3">
+      <div className="noscroll flex-1 overflow-y-auto p-4 pb-28 pt-3">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} className="grid gap-2.5">
             {list.map((b) => (

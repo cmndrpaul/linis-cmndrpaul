@@ -14,7 +14,7 @@ export function Notices() {
   return (
     <>
       <TopBar title="Notifications" right={notices.some((n) => n.unread) && <button type="button" onClick={() => run(() => markRead())} className="h-11 px-2 text-[15px] font-semibold underline">Mark all read</button>} />
-      <div className="noscroll grid flex-1 content-start gap-2 overflow-y-auto px-4 pb-4 pt-1">
+      <div className="noscroll grid flex-1 content-start gap-2 overflow-y-auto px-4 pb-28 pt-1">
         {!notices.length && <p className="py-10 text-center text-mute">Updates about your bookings will show here.</p>}
         {notices.map((n, i) => { const I = bookings.some((b) => b.id === n.bookingId && b.status === "done" && !b.rating) ? Star : CalendarCheck; return (
           <motion.div key={n.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: Math.min(i, 6) * 0.04, ease }}>
@@ -36,7 +36,7 @@ export function Profile() {
   return (
     <>
       <TopBar title="Profile" />
-      <div className="noscroll flex-1 overflow-y-auto px-4 pb-4 pt-1">
+      <div className="noscroll flex-1 overflow-y-auto px-4 pb-28 pt-1">
         <div className="flex items-center gap-3 rounded-2xl bg-white p-3"><span className="grid size-13 shrink-0 place-items-center rounded-full bg-sun text-lg font-bold">{user.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}</span><div className="min-w-0"><p className="truncate text-lg font-bold leading-tight">{user.name}</p><p className="truncate text-sm text-mute">{user.email}, {cleans} {cleans === 1 ? "clean" : "cleans"} done</p></div></div>
         <div className="mb-1 mt-3 flex items-center justify-between"><h2 className="text-lg font-bold">Your units</h2><button type="button" onClick={() => setAdd(true)} className="flex h-11 items-center gap-1 px-1 font-semibold"><Plus size={16} weight="bold" />Add unit</button></div>
         <div className="grid gap-2">{units.map((u) => (

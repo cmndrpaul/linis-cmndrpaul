@@ -2,6 +2,7 @@
 import { ArrowLeft, Broom, HardHat, type Icon, Package, Sparkle, X } from "@phosphor-icons/react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { PHOTOS, type Status, peso } from "@/lib/data";
 
 export const ease = [0.22, 1, 0.36, 1] as const;
@@ -58,7 +59,9 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     addEventListener("keydown", h);
     return () => removeEventListener("keydown", h);
   }, [open, onClose]);
-  return (
+  // Drawn on the phone frame itself, so it covers the floating bar.
+  const frame = typeof document === "undefined" ? null : document.querySelector(".phone");
+  return frame && createPortal(
     <AnimatePresence>
       {open && (
         <div className="absolute inset-0 z-40">
@@ -76,8 +79,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
-  );
+    </AnimatePresence>, frame);
 }
 
 const BADGE: Record<Status, [string, string]> = {

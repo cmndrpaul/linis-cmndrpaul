@@ -8,6 +8,7 @@ import { Book, Success } from "./book";
 import { Bookings, StatusScreen } from "./bookings";
 import { Home, ServiceDetails } from "./home";
 import { Notices, Profile } from "./account";
+import { floatingBar, floatingItem } from "@/lib/styles";
 import { ease } from "./ui";
 
 const TABS: { id: Tab; label: string; Icon: typeof House }[] = [
@@ -49,13 +50,13 @@ function Shell() {
             </motion.main>
           </AnimatePresence>
         </div>
-        {tab && (
-          <nav aria-label="Main" className="grid h-16 shrink-0 grid-cols-4 border-t border-line bg-white">
+        <AnimatePresence initial={false}>{tab && (
+          <motion.nav key="bar" aria-label="Main" initial={{ y: 96, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 96, opacity: 0 }} transition={{ duration: 0.26, ease }} className={`absolute ${floatingBar}`}>
             {TABS.map(({ id, label, Icon }) => {
               const on = route.name === id;
               return (
                 <button key={id} type="button" aria-current={on ? "page" : undefined} onClick={() => !on && reset({ name: id })}
-                  className={`relative flex flex-col items-center justify-center gap-0.5 text-[13px] font-semibold ${on ? "" : "text-mute"}`}>
+                  className={`${floatingItem} ${on ? "" : "text-[#3f4d48]"}`}>
                   <span className="relative grid h-7 w-12 place-items-center">
                     {on && <motion.span layoutId="tab" transition={{ duration: 0.25, ease }} className="absolute inset-0 rounded-full bg-sun" />}
                     <Icon size={22} weight={on ? "fill" : "regular"} className="relative" />
@@ -65,8 +66,8 @@ function Shell() {
                 </button>
               );
             })}
-          </nav>
-        )}
+          </motion.nav>
+        )}</AnimatePresence>
         <div aria-live="polite" className="pointer-events-none absolute inset-x-0 bottom-24 z-50 grid place-items-center">
           <AnimatePresence>
             {toast && <motion.p key={toast} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: 0.2 }}
