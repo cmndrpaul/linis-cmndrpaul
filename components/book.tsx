@@ -46,7 +46,7 @@ export function Book({ id, addons: preset = [] }: { id: string; addons?: string[
   const confirm = async () => {
     if (!unit) return;
     setBusy(true);
-    const r = await run(() => createBooking({ serviceId: id, unitId: unit.id, addons, date: day, time: slot, total }));
+    const r = await run(() => createBooking({ serviceId: id, unitId: unit.id, addons: addons.filter((a) => all.some((x) => x.id === a)), date: day, time: slot, total }));
     setBusy(false);
     if (r.ok && r.id) reset({ name: "success", bookingId: r.id }, "forward");
   };

@@ -19,6 +19,7 @@ export async function loadCustomer(userId: string): Promise<CustomerData> {
     sql`select k.id, 'LN-' || k.number as number, k.service_id as "serviceId", s.name as "serviceName",
           json_build_object('id', u.id, 'building', b.name, 'tower', coalesce(u.tower, ''), 'floor', coalesce(u.floor, ''), 'number', u.number, 'size', u.size, 'notes', coalesce(u.access_notes, '')) as unit,
           array(select addon_id from booking_addons where booking_id = k.id) as addons,
+          coalesce((select string_agg(a.name, ', ' order by a.name) from booking_addons x join addons a on a.id = x.addon_id where x.booking_id = k.id), '') as extras,
           (extract(epoch from k.ends_at - k.starts_at) / 60)::int as minutes,
           to_char(k.starts_at at time zone 'Asia/Manila', 'YYYY-MM-DD') as date, to_char(k.starts_at at time zone 'Asia/Manila', 'HH24:MI') as time,
           k.status, k.total_pesos as total, c.full_name as cleaner, r.rating,

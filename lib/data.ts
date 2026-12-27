@@ -13,7 +13,7 @@ export type Unit = { id: string; building: string; tower: string; floor: string;
 export type Status = "requested" | "confirmed" | "on_the_way" | "cleaning" | "done" | "cancelled";
 export type Booking = {
   id: string; number: string; serviceId: string; serviceName: string; unit: Unit; addons: string[]; minutes: number;
-  date: string; time: string; status: Status; total: number; cleaner: string | null; rating: number | null; photos: JobPhoto[];
+  date: string; time: string; status: Status; total: number; cleaner: string | null; rating: number | null; photos: JobPhoto[]; extras: string;
 };
 export const MAX_PHOTO = 5 * 1024 * 1024; // 5 MB
 export type JobPhoto = { id: string; kind: "before" | "after" };
