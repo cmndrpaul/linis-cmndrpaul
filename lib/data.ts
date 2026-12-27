@@ -52,6 +52,10 @@ export const unitLabel = (u: Unit) => `${u.building}, Unit ${u.number}`;
 // Schedule rules, all in Manila time. The server checks them again.
 export const TIMES = ["08:00", "09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00"];
 export const DAYS_AHEAD = 14;
+// Cleaner schedules: shifts on the hour from 8 AM to 9 PM, days off up to 90 days ahead.
+export const HOURS = Array.from({ length: 14 }, (_, i) => `${String(i + 8).padStart(2, "0")}:00`);
+export const WEEK: [number, string][] = [[1, "Monday"], [2, "Tuesday"], [3, "Wednesday"], [4, "Thursday"], [5, "Friday"], [6, "Saturday"], [0, "Sunday"]];
+export const DAYS_OFF_AHEAD = 90;
 const CLOSE = 21 * 60; // every clean must finish by 9 PM
 export const fits = (time: string, minutes: number) => { const [h, m] = time.split(":").map(Number); return h * 60 + m + minutes <= CLOSE; };
 /** "2026-01-31" for the day `offset` days from today in Manila. */

@@ -68,9 +68,12 @@ export async function createBooking(input: { serviceId: string; unitId: string; 
 export async function rescheduleBooking(id: string, date: string, time: string): Promise<Result> {
   const me = await requireRole("customer");
   if (!isId(id) || !validSlot(date, time)) return no("Pick another date and time.");
-  const [b] = await sql`select (extract(epoch from ends_at - starts_at) / 60)::int as minutes from bookings where id = ${id} and customer_id = ${me.id}`;
+  const [b] = await sql`select (extract(epoch from ends_at - starts_at) / 60)::int as minutes,
+      cleaner_id is null or cleaner_works(cleaner_id, (${date}::date + ${time}::time) at time zone 'Asia/Manila', (${date}::date + ${time}::time) at time zone 'Asia/Manila' + (ends_at - starts_at)) as works
+    from bookings where id = ${id} and customer_id = ${me.id}`;
   if (!b) return no("Booking not found.");
   if (!fits(time, b.minutes)) return no("This clean would finish too late. Pick an earlier time.");
+  if (!b.works) return no("Your cleaner isn’t free then. Pick another time.");
   try {
     const rows = await sql`
       with b as (update bookings set starts_at = (${date}::date + ${time}::time) at time zone 'Asia/Manila', ends_at = (${date}::date + ${time}::time) at time zone 'Asia/Manila' + (ends_at - starts_at)

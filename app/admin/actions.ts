@@ -13,7 +13,7 @@ export async function assignCleaner(_: FormResult, f: FormData): Promise<FormRes
   if (!isId(cleaner)) return { error: "Choose a cleaner first." };
   try {
     const rows = await sql`
-      with old as (select id, cleaner_id from bookings where id = ${id} and status in ('requested', 'confirmed') and starts_at > now() and cleaner_id is distinct from ${cleaner}::uuid for update),
+      with old as (select id, cleaner_id from bookings where id = ${id} and status in ('requested', 'confirmed') and starts_at > now() and cleaner_id is distinct from ${cleaner}::uuid and cleaner_works(${cleaner}::uuid, starts_at, ends_at) for update),
       b as (update bookings k set cleaner_id = ${cleaner}, status = 'confirmed' from old where k.id = old.id
             returning k.id, k.customer_id, k.starts_at, old.cleaner_id as before),
       n as (insert into notifications (user_id, booking_id, title, body)
@@ -21,6 +21,10 @@ export async function assignCleaner(_: FormResult, f: FormData): Promise<FormRes
             union all select ${cleaner}::uuid, b.id, 'New job', to_char(b.starts_at at time zone 'Asia/Manila', 'Dy, Mon FMDD, FMHH12:MI AM') from b
             union all select b.before, b.id, 'Job given to another cleaner', to_char(b.starts_at at time zone 'Asia/Manila', 'Dy, Mon FMDD, FMHH12:MI AM') from b where b.before is not null)
       select id from b`;
+    if (!rows.length) {
+      const [b] = await sql`select cleaner_works(${cleaner}::uuid, starts_at, ends_at) as works from bookings where id = ${id}`;
+      if (b && !b.works) return { error: "That cleaner isn’t working at this time." };
+    }
     return rows.length ? done() : { error: "This booking changed or already has that cleaner. Refresh and check." };
   } catch (e) {
     if (dbCode(e) === "23P01") return { error: "That cleaner already has a job at this time." };

@@ -37,6 +37,14 @@ await run("finish", `update bookings set status='done' where id=${id(9)}`, "ok")
 await run("review after done is allowed", `insert into reviews (booking_id, rating) values (${id(9)}, 5)`, "ok");
 const steps = (await db.query(`select string_agg(status::text, '>' order by id) s from booking_events where booking_id=${id(9)}`)).rows[0].s;
 await run("timeline is recorded", steps === "requested>confirmed>done" ? "select 1" : "select 1/0", "ok");
+const works = (from, to, day = "2030-01-05") => `select 1/(cleaner_works(${id(3)}, '${day} ${from}+08', '${day} ${to}+08'))::int`;
+await run("new cleaners can work any time by default", works("08:00", "21:00"), "ok");
+await db.query(`update cleaner_hours set starts='10:00', ends='15:00' where cleaner_id=${id(3)} and weekday=6; delete from cleaner_hours where cleaner_id=${id(3)} and weekday=0; insert into cleaner_days_off values (${id(3)}, '2030-01-07')`);
+await run("inside their hours is fine", works("10:00", "15:00"), "ok");
+await run("starting too early is not", works("09:00", "12:00"), "division by zero");
+await run("finishing too late is not", works("13:00", "15:30"), "division by zero");
+await run("a weekly day off is not", works("10:00", "12:00", "2030-01-06"), "division by zero");
+await run("a chosen day off is not", works("10:00", "12:00", "2030-01-07"), "division by zero");
 await db.query("rollback");
 await db.end();
 console.log(failed ? `${failed} failed` : "all passed");
