@@ -25,14 +25,14 @@ export function Home() {
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white"><MapPin size={19} weight="fill" className="text-leaf" /></span>
           <span className="truncate font-bold">{unit ? unitLabel(unit) : "Add your condo unit"}</span><CaretDown size={15} weight="bold" className="shrink-0" />
         </Press>
-        <h1 className="mt-2 text-[28px] font-bold leading-tight tracking-tight">What needs cleaning, {user.name.split(" ")[0]}?</h1>
+        <h1 className="mt-2 text-balance text-[26px] font-bold leading-tight tracking-tight">What needs cleaning, {user.name.split(" ")[0]}?</h1>
         <label className="mt-2.5 flex h-11 items-center gap-2 rounded-full border border-line bg-white px-4">
           <MagnifyingGlass size={19} className="text-mute" />
           <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search services" placeholder="Search grout, windows, dust" className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-mute" />
         </label>
         {next && !q && (
           <Press onClick={() => go({ name: "status", bookingId: next.id })} className="mt-3 flex w-full items-center gap-3 rounded-2xl bg-ink px-3.5 py-2.5 text-white">
-            <span className="min-w-0 flex-1"><span className="block font-bold">{next.serviceName}, {dateLabel(next.date)}</span><span className="block truncate text-sm text-white/75">{timeLabel(next.time)}, {next.cleaner ? `with ${next.cleaner}` : `Unit ${next.unit.number}`}</span></span>
+            <span className="min-w-0 flex-1"><span className="block truncate font-bold">{next.serviceName}</span><span className="block text-sm text-white/75">{dateLabel(next.date)}, {timeLabel(next.time)}</span></span>
             <Badge status={next.status} /><CaretRight size={16} weight="bold" />
           </Press>
         )}

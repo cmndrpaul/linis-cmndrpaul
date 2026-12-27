@@ -22,7 +22,8 @@ function JobCard({ j }: { j: Job }) {
   const step = STEP[j.status];
   return (
     <motion.li layout="position" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease }} className="grid gap-1.5 rounded-2xl bg-white p-3.5">
-      <div className="flex items-start justify-between gap-2"><div><p className="text-lg font-bold leading-tight">{dateLabel(j.date)}</p><p className="num flex items-center gap-1 text-mute"><Clock size={16} />{timeLabel(j.time)} to {timeLabel(j.ends)}</p></div><Badge status={j.status} /></div>
+      <div className="flex items-start justify-between gap-2"><p className="text-lg font-bold leading-tight">{dateLabel(j.date)}</p><Badge status={j.status} /></div>
+      <p className="num flex items-center gap-1 text-mute"><Clock size={16} />{timeLabel(j.time)} to {timeLabel(j.ends)}</p>
       <p className="flex gap-2"><MapPin size={20} weight="fill" className="mt-0.5 shrink-0 text-leaf" /><span><b>{j.building}</b>{j.address && <span className="block text-[15px]">{j.address}</span>}<span className="block text-[15px] text-mute">{j.unit}, for {j.customer}</span></span></p>
       {(j.notes || j.gate) && j.status !== "done" && <p className="flex gap-2 text-[15px]"><DoorOpen size={20} className="mt-0.5 shrink-0 text-leaf" /><span className="min-w-0 break-words">{j.gate && <span className="block">{j.gate}</span>}{j.notes && <span className="block">{j.notes}</span>}</span></p>}
       <p className="flex gap-2"><Money size={20} className="mt-0.5 shrink-0 text-leaf" /><span><b>{j.service}</b>, <span className="num">{peso(j.total)}</span> cash{j.extras && <span className="block text-[15px] text-mute">Extras: {j.extras}</span>}</span></p>

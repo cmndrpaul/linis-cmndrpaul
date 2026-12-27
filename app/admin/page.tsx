@@ -31,7 +31,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
               {canChange(b.status) && !b.overdue && (b.cleaners.length ? (
                 <Act key={`${b.cleanerId}`} action={assignCleaner} values={{ id: b.id }} label={b.cleaner ? "Change" : "Assign"} name={b.number} className="h-11 w-24 shrink-0 rounded-full bg-sun">
                   <select name="cleaner" aria-label={`Cleaner for ${b.number}`} defaultValue={b.cleanerId ?? ""} required className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-2 text-base">
-                    <option value="" disabled>Choose a cleaner</option>
+                    <option value="" disabled>Choose cleaner</option>
                     {b.cleaners.map((c) => <option key={c.id} value={c.id} disabled={c.state !== "free"}>{c.name}{{ free: "", busy: " (busy)", off: " (not working)" }[c.state]}</option>)}
                   </select>
                 </Act>) : <p className="text-sm text-mute">No approved cleaners yet. <Link href="/admin/cleaners" className="font-semibold underline">Review applications</Link></p>)}

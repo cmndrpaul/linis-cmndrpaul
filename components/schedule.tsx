@@ -7,7 +7,7 @@ import { input } from "@/lib/styles";
 import { Act } from "./act";
 import { Edit } from "./edit";
 
-const pick = "h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-1.5 text-base min-[375px]:px-2";
+const pick = "h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-1.5 text-base max-[374px]:appearance-none max-[374px]:[text-align-last:center] min-[375px]:px-2";
 const short = (t: string) => timeLabel(t).replace(":00", "");
 
 export function ScheduleTab({ hours, off }: Schedule) {

@@ -1,8 +1,8 @@
 @import "tailwindcss";
-@import "@fontsource-variable/urbanist";
+@import "@fontsource-variable/plus-jakarta-sans";
 
 @theme {
-  --font-sans: "Urbanist Variable", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
   --color-sun: #fbd21e;
   --color-ink: #17211e;
   --color-mute: #56645f;
@@ -11,6 +11,16 @@
   --color-line: #d9e5e0;
   --color-leaf: #13714f;
   --color-rust: #b23a1e;
+}
+
+/* Plus Jakarta Sans has very narrow spaces ("8AM"), so widen them a little. SF Pro doesn't need it. */
+:root { --word-gap: .06em; }
+* { word-spacing: var(--word-gap); }
+
+/* iPhone, iPad and Safari on Mac: the built-in SF Pro. Only Apple's browser engine passes this test, and
+   Plus Jakarta Sans isn't in its list at all, so those visitors never download a font. */
+@supports (font: -apple-system-body) {
+  :root { --font-sans: -apple-system, system-ui, sans-serif; --word-gap: normal; }
 }
 
 html, body { height: 100%; }
