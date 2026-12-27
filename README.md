@@ -21,6 +21,7 @@ Set `DB_OVER_WEBSOCKET=1` for these where only web traffic is allowed.
 - Use your own Google OAuth keys and email sender; Neon's shared ones are for development
 - Turn on email verification, and build the code entry screen for it
 - Add the live address to Neon Auth's trusted domains
+- Once emails reach the inbox, turn on "Verify at Sign-up" (codes) in Neon Auth. The app shows the code screen by itself
 
 ## Photos
 

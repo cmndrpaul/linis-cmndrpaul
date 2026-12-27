@@ -2,8 +2,8 @@
 import { ArrowLeft, Broom, EnvelopeSimple, GoogleLogo } from "@phosphor-icons/react";
 import { MotionConfig, motion } from "motion/react";
 import Link from "next/link";
-import { useActionState, useState } from "react";
-import { signIn, signUp } from "@/app/auth/actions";
+import { useActionState, useEffect, useState } from "react";
+import { resendCode, signIn, signUp, verifyEmail } from "@/app/auth/actions";
 import { authClient } from "@/lib/auth/client";
 import { Field, Photo, Primary, Quiet, ease } from "./ui";
 
@@ -52,6 +52,7 @@ export function AuthForm({ mode, cleaner }: { mode: "in" | "up"; cleaner: boolea
       if (error) setGoogle("failed");
     } catch { setGoogle("failed"); }
   };
+  if (state?.verify && state.email) return <Verify email={state.email} cleaner={cleaner} />;
   return (
     <Phone>
       <PageBar title={mode === "in" ? "Welcome back" : cleaner ? "Apply as a cleaner" : "Create your account"} back="/" />
@@ -71,6 +72,41 @@ export function AuthForm({ mode, cleaner }: { mode: "in" | "up"; cleaner: boolea
           {mode === "in" && <Link href="/auth/forgot-password" className="grid h-11 place-items-center underline">Forgot your password?</Link>}
           <Link href={(mode === "in" ? "/auth/sign-up" : "/auth/sign-in") + q} className="grid h-11 place-items-center"><span>{mode === "in" ? "New here? " : "Already have an account? "}<u>{mode === "in" ? "Create an account" : "Log in"}</u></span></Link>
         </div>
+      </main>
+    </Phone>
+  );
+}
+
+/** Shown only when Neon Auth's "verify at sign-up" setting is on. */
+function Verify({ email, cleaner }: { email: string; cleaner: boolean }) {
+  const [state, action, pending] = useActionState(verifyEmail, null);
+  const [until, setUntil] = useState(() => Date.now() + 60_000), [wait, setWait] = useState(60);
+  const [sent, setSent] = useState<"" | "busy" | "sent" | "failed">("");
+  // Counts by the clock, because phones pause timers while people are in their email app.
+  useEffect(() => { const tick = () => setWait(Math.max(0, Math.ceil((until - Date.now()) / 1000))); tick(); const t = setInterval(tick, 1000); return () => clearInterval(t); }, [until]);
+  const resend = async () => {
+    setSent("busy");
+    const ok = await resendCode(email).catch(() => false);
+    setSent(ok ? "sent" : "failed"); if (ok) setUntil(Date.now() + 60_000);
+  };
+  const q = cleaner ? "?as=cleaner" : "";
+  return (
+    <Phone>
+      <PageBar title="Check your email" back="/" />
+      <main className="noscroll grid grid-cols-1 content-start gap-3 overflow-y-auto px-4 pb-4 pt-2">
+        <p className="flex gap-2.5 rounded-2xl bg-mint p-3"><EnvelopeSimple size={23} weight="fill" className="shrink-0 text-leaf" /><span className="min-w-0">Enter the 6-number code we sent to <b className="[overflow-wrap:anywhere]">{email}</b>. If you don’t see it, <b>check your spam folder</b>.</span></p>
+        <form action={action} className="grid gap-3">
+          <input type="hidden" name="email" value={email} />
+          {cleaner && <input type="hidden" name="as" value="cleaner" />}
+          <label className="block text-sm font-semibold">Code
+            <input name="code" inputMode="numeric" autoComplete="one-time-code" required autoFocus maxLength={12} className="num mt-1 h-14 w-full rounded-xl border border-line bg-white px-3 text-center text-2xl font-bold tracking-[0.3em]" /></label>
+          <Problem>{state?.error ?? (sent === "failed" ? "We couldn’t send a new code. Wait a minute, then try again." : undefined)}</Problem>
+          <Primary type="submit" disabled={pending}>{pending ? "Checking…" : "Verify email"}</Primary>
+        </form>
+        <Quiet onClick={resend} disabled={wait > 0 || sent === "busy"} className="num disabled:opacity-60">{sent === "busy" ? "Sending…" : wait > 0 ? `${sent === "sent" ? "New code sent. " : ""}Send again in ${wait}s` : "Send a new code"}</Quiet>
+        {/* Plain links: a full page load clears this screen even when it opened on the same page. */}
+        <p className="text-center text-sm text-mute">The code works for 5 minutes. <span className="whitespace-nowrap">Already verified? <a href={`/auth/sign-in${q}`} className="font-semibold text-ink underline">Log in</a></span></p>
+        <a href={`/auth/sign-up${q}`} className="grid h-11 place-items-center font-semibold underline">Use a different email</a>
       </main>
     </Phone>
   );
