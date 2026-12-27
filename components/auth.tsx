@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { signIn, signUp } from "@/app/auth/actions";
 import { authClient } from "@/lib/auth/client";
-import { service } from "@/lib/data";
 import { Field, Photo, Primary, Quiet, ease } from "./ui";
 
 export function Phone({ children }: { children: React.ReactNode }) {
@@ -27,7 +26,7 @@ export function Welcome() {
   const rise = (delay: number) => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.35, delay, ease } });
   return (
     <Phone>
-      <Photo s={service("regular")} className="min-h-0 flex-1 rounded-b-[36px]" />
+      <Photo id="regular" className="min-h-0 flex-1 rounded-b-[36px]" />
       <main className="p-5 pb-3">
         <motion.p {...rise(0.05)} className="flex items-center gap-2 text-lg font-bold"><span className="grid size-9 place-items-center rounded-xl bg-sun"><Broom size={21} weight="fill" /></span>Linis</motion.p>
         <motion.h1 {...rise(0.1)} className="mt-3 text-[34px] font-bold leading-[1.05] tracking-tight">Come home to a clean condo</motion.h1>

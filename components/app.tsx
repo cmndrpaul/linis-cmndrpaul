@@ -2,6 +2,7 @@
 import { Bell, CalendarCheck, House, UserCircle } from "@phosphor-icons/react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useSyncExternalStore } from "react";
+import type { CustomerData } from "@/lib/data";
 import { type AppUser, type Move, type Route, Store, type Tab, useApp } from "@/lib/store";
 import { Book, Success } from "./book";
 import { Bookings, StatusScreen } from "./bookings";
@@ -27,7 +28,7 @@ function Screen({ r }: { r: Route }) {
     case "notices": return <Notices />;
     case "profile": return <Profile />;
     case "service": return <ServiceDetails id={r.id} />;
-    case "book": return <Book id={r.id} from={r.from} />;
+    case "book": return <Book id={r.id} addons={r.addons} />;
     case "success": return <Success bookingId={r.bookingId} />;
     case "status": return <StatusScreen bookingId={r.bookingId} />;
   }
@@ -78,9 +79,9 @@ function Shell() {
 }
 
 const noop = () => () => {};
-export function App({ user }: { user: AppUser }) {
-  // Sample dates depend on the visitor's clock, so render only in the browser.
+export function App({ user, data }: { user: AppUser; data: CustomerData }) {
+  // "5 min ago" and the date list depend on the clock, so render only in the browser.
   const ready = useSyncExternalStore(noop, () => true, () => false);
   if (!ready) return <div className="stage"><div className="phone" /></div>;
-  return <MotionConfig reducedMotion="user"><Store user={user}><Shell /></Store></MotionConfig>;
+  return <MotionConfig reducedMotion="user"><Store user={user} data={data}><Shell /></Store></MotionConfig>;
 }

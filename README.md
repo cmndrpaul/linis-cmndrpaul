@@ -11,6 +11,7 @@ Next.js, Neon Postgres and Neon Auth. "Linis" is a placeholder name.
 ## Database
 - `npm run db:migrate` applies new files in `db/migrations`
 - `npm run db:look` lists tables and row counts
+- `npm run db:seed-dev` adds made-up buildings for testing
 - `npm run db:make-admin -- you@example.com` makes an existing account an admin
 - `TEST_DATABASE_URL=... npm run db:test` checks the booking rules
 

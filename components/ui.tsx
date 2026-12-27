@@ -2,10 +2,11 @@
 import { ArrowLeft, Broom, HardHat, type Icon, Package, Sparkle, X } from "@phosphor-icons/react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { useEffect, useState } from "react";
-import { type Service, type ServiceId, type Status, peso } from "@/lib/data";
+import { PHOTOS, type Status, peso } from "@/lib/data";
 
 export const ease = [0.22, 1, 0.36, 1] as const;
-export const SERVICE_ICON: Record<ServiceId, Icon> = { regular: Broom, deep: Sparkle, move: Package, reno: HardHat };
+const ICONS: Record<string, Icon> = { regular: Broom, deep: Sparkle, move: Package, reno: HardHat };
+export const serviceIcon = (id: string) => ICONS[id] ?? Broom;
 
 export function Press({ className = "", ...p }: React.ComponentProps<typeof motion.button>) {
   return <motion.button type="button" whileTap={{ scale: 0.97 }} transition={{ duration: 0.15 }} className={className} {...p} />;
@@ -17,14 +18,15 @@ export function Quiet({ className = "", ...p }: React.ComponentProps<typeof moti
   return <Press className={`h-11 rounded-full border border-line bg-white px-4 text-center text-[15px] font-semibold ${className}`} {...p} />;
 }
 
-export function Photo({ s, className = "", shared = false }: { s: Service; className?: string; shared?: boolean }) {
-  const [failed, setFailed] = useState(false);
-  const I = SERVICE_ICON[s.id];
+export function Photo({ id, className = "", shared = false }: { id: string; className?: string; shared?: boolean }) {
+  const photo = PHOTOS[id];
+  const [failed, setFailed] = useState(!photo);
+  const I = serviceIcon(id);
   return (
-    <motion.div layoutId={shared ? `photo-${s.id}` : undefined} transition={{ duration: 0.3, ease }} className={`relative overflow-hidden bg-mint ${className}`}>
+    <motion.div layoutId={shared ? `photo-${id}` : undefined} transition={{ duration: 0.3, ease }} className={`relative overflow-hidden bg-mint ${className}`}>
       {failed ? <I size={36} className="absolute inset-0 m-auto text-leaf" aria-hidden /> : (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/photos/${s.photo}`} alt={s.alt} onError={() => setFailed(true)} ref={(el) => { if (el?.complete && !el.naturalWidth) setFailed(true); }} className="absolute inset-0 size-full object-cover" />
+        <img src={`/photos/${photo.file}`} alt={photo.alt} onError={() => setFailed(true)} ref={(el) => { if (el?.complete && !el.naturalWidth) setFailed(true); }} className="absolute inset-0 size-full object-cover" />
       )}
     </motion.div>
   );
@@ -79,7 +81,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
 }
 
 const BADGE: Record<Status, [string, string]> = {
-  confirmed: ["Confirmed", "bg-sky text-[#1c557f]"], onway: ["On the way", "bg-[#fdf0b3] text-[#6b5200]"],
+  requested: ["Request sent", "bg-[#fdf0b3] text-[#6b5200]"], confirmed: ["Confirmed", "bg-sky text-[#1c557f]"], on_the_way: ["On the way", "bg-[#fdf0b3] text-[#6b5200]"],
   cleaning: ["Cleaning", "bg-[#fdf0b3] text-[#6b5200]"], done: ["Done", "bg-mint text-leaf"], cancelled: ["Cancelled", "bg-[#fbe3dc] text-rust"],
 };
 export function Badge({ status }: { status: Status }) {
