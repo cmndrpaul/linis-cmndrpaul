@@ -51,11 +51,11 @@ export function AdminShell({ counts, email, children }: { counts: { assign: numb
 
         <motion.nav layoutRoot aria-label="Admin" className={`fixed ${floatingBar} lg:hidden`}>{tabs.map(({ href, label, Icon, on, n }) => (
           <Link key={href} href={href} onClick={go(href)} aria-current={on ? "page" : undefined} className={`${floatingItem} ${on ? "" : "text-[#3f4d48]"}`}>
+            {on && <motion.span layoutId="admin-bottom" transition={move} className="absolute inset-0 rounded-full bg-sun" />}
             <span className="relative grid h-7 w-12 place-items-center">
-              {on && <motion.span layoutId="admin-bottom" transition={move} className="absolute inset-0 rounded-full bg-sun" />}
               <Icon size={22} weight={on ? "fill" : "regular"} className="relative" />
-              {n > 0 && <span className="num absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full border-2 border-white bg-rust px-1 text-[11px] leading-none text-white">{n}</span>}
-            </span>{label}</Link>))}</motion.nav>
+              {n > 0 && <span className="num absolute right-0 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-white bg-rust px-1 text-[11px] leading-none text-white">{n}</span>}
+            </span><span className="relative">{label}</span></Link>))}</motion.nav>
       </div>
     </MotionConfig>
   );

@@ -57,12 +57,12 @@ function Shell() {
               return (
                 <button key={id} type="button" aria-current={on ? "page" : undefined} onClick={() => !on && reset({ name: id })}
                   className={`${floatingItem} ${on ? "" : "text-[#3f4d48]"}`}>
+                  {on && <motion.span layoutId="tab" transition={{ duration: 0.25, ease }} className="absolute inset-0 rounded-full bg-sun" />}
                   <span className="relative grid h-7 w-12 place-items-center">
-                    {on && <motion.span layoutId="tab" transition={{ duration: 0.25, ease }} className="absolute inset-0 rounded-full bg-sun" />}
                     <Icon size={22} weight={on ? "fill" : "regular"} className="relative" />
                     {id === "notices" && unread && <span className="absolute right-2 top-0.5 size-2.5 rounded-full border-2 border-white bg-rust" />}
                   </span>
-                  {label}
+                  <span className="relative">{label}</span>
                 </button>
               );
             })}
