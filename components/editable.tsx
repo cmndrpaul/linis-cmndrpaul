@@ -26,7 +26,8 @@ export function Fold({ id, open, onToggle, className = "", head, children }: { i
       <button type="button" aria-expanded={open} aria-controls={`edit-${id}`} onClick={onToggle} className={`flex w-full items-center gap-3 rounded-2xl ${className}`}>
         {head}<CaretDown size={18} weight="bold" className={`shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
-      <motion.div id={`edit-${id}`} inert={!open} initial={false} animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }} transition={{ duration: 0.28, ease }} className="overflow-hidden">{children}</motion.div>
+      {/* relative: without it, hidden switches inside a closed row still make the page longer. */}
+      <motion.div id={`edit-${id}`} inert={!open} initial={false} animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }} transition={{ duration: 0.28, ease }} className="relative overflow-hidden">{children}</motion.div>
     </>
   );
 }
