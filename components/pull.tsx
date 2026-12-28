@@ -5,23 +5,30 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useT } from "@/lib/i18n";
 
-/** How far the page has to stretch before it reloads, and where it rests while loading. In pixels. */
+/** How far the content has to stretch before it reloads, and where it rests while loading. In pixels. */
 const FULL = 84, HOLD = 68;
 // The further you pull, the harder it gets, like a rubber band. `unstretch` is the way back.
 const stretch = (d: number, h: number) => (1 - 1 / ((d * 0.55) / h + 1)) * h;
 const unstretch = (y: number, h: number) => ((1 / (1 - y / h) - 1) * h) / 0.55;
 
 /**
- * Pull down at the top to reload. The page stretches, a ring fills up, and letting go of a full ring loads fresh data.
+ * Pull down at the top to reload. The content stretches, a ring fills up, and letting go of a full ring loads fresh data.
  * It keeps the open screen and typed text. With a mouse or trackpad, keep scrolling up at the top.
- * `page` is for admin pages, where the window scrolls. Other screens scroll inside a <main>.
+ * Only what is inside the scrolling part moves, so headers above it stay. Inside it, `data-still` keeps a part in place.
+ * `id` is the open screen: changing it closes the ring. `page` is for admin pages, where the window scrolls.
  */
-export function Pull({ page = false, className = "", children }: { page?: boolean; className?: string; children: React.ReactNode }) {
+export function Pull({ id, page = false, className = "", children }: { id: string; page?: boolean; className?: string; children: React.ReactNode }) {
   const router = useRouter(), t = useT(), box = useRef<HTMLDivElement>(null), y = useMotionValue(0);
   const [state, setState] = useState<"idle" | "busy" | "offline">("idle"), [full, setFull] = useState(false);
   const [pending, start] = useTransition(), began = useRef(0), locked = useRef(false);
-  const ring = useTransform(y, [12, FULL], [0, 1]), show = useTransform(y, [8, 40], [0, 1]), size = useTransform(y, [8, FULL], [0.6, 1]), at = useTransform(y, (v) => v / 2 - 22);
-  useMotionValueEvent(y, "change", (v) => setFull(v >= FULL));
+  const moving = useRef<HTMLElement | null>(null), top = useMotionValue(0); // what stretches, and where its gap starts
+  const ring = useTransform(y, [12, FULL], [0, 1]), show = useTransform(y, [18, 46], [0, 1]), size = useTransform(y, [8, FULL], [0.6, 1]), at = useTransform(() => top.get() + y.get() / 2 - 22);
+  useMotionValueEvent(y, "change", (v) => {
+    setFull(v >= FULL);
+    const el = moving.current;
+    if (!el) return;
+    if (v) { el.style.setProperty("--pull", `${v}px`); el.dataset.pulled = ""; } else { el.style.removeProperty("--pull"); delete el.dataset.pulled; }
+  });
 
   useEffect(() => {
     const el = box.current!;
@@ -35,8 +42,14 @@ export function Pull({ page = false, className = "", children }: { page?: boolea
     };
     const atTop = (target: Element) => {
       if (target.closest("input[type=range]")) return false;
+      const main = [...el.querySelectorAll("main")].at(-1), part = page ? main : target.closest<HTMLElement>(".overflow-y-auto") ?? main?.querySelector<HTMLElement>(".overflow-y-auto");
+      if (!part || !el.contains(part)) return false;
       for (let e: Element | null = target; e && e !== el; e = e.parentElement) if (e.scrollTop > 0) return false;
-      return page ? scrollY <= 0 : !([...el.querySelectorAll("main")].at(-1)?.querySelector(".overflow-y-auto")?.scrollTop);
+      if (page ? scrollY > 0 : part.scrollTop > 0) return false;
+      if (moving.current !== part) { y.jump(0); moving.current = part; }
+      const still = [...part.children].filter((c) => c.hasAttribute("data-still")).at(-1);
+      top.set((still ? still.getBoundingClientRect().bottom : part.getBoundingClientRect().top) - el.getBoundingClientRect().top);
+      return true;
     };
 
     let from: { x: number; y: number } | null = null, pulling = false, base = 0;
@@ -79,7 +92,10 @@ export function Pull({ page = false, className = "", children }: { page?: boolea
       el.removeEventListener("touchstart", down); el.removeEventListener("touchmove", drag);
       el.removeEventListener("touchend", up); el.removeEventListener("touchcancel", up); el.removeEventListener("wheel", wheel);
     };
-  }, [page, router, y]);
+  }, [page, router, y, top]);
+
+  // Another screen opened while the ring was out.
+  useEffect(() => { locked.current = false; setState("idle"); y.jump(0); moving.current = null; }, [id, y]);
 
   // Closes when the new data is here. A quick answer still shows for a moment, and a stuck one gives up after 12 seconds.
   useEffect(() => {
@@ -100,7 +116,7 @@ export function Pull({ page = false, className = "", children }: { page?: boolea
         {offline ? <WifiSlash size={20} weight="bold" /> : <motion.span animate={busy ? { rotate: [-14, 14, -14] } : { rotate: 0 }} transition={busy ? { duration: 0.7, repeat: Infinity, ease: "easeInOut" } : { duration: 0.2 }}><Broom size={19} weight="fill" /></motion.span>}
       </motion.div>
       <span role="status" className="sr-only">{busy ? t("Refreshing…") : offline ? t("You’re offline. Check your connection.") : ""}</span>
-      <motion.div style={{ y }} className={page ? "" : "absolute inset-0"}>{children}</motion.div>
+      {children}
     </div>
   );
 }

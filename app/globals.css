@@ -88,6 +88,7 @@ button, a, label:has(> input[type="file"]) { transition: scale .22s cubic-bezier
 input, textarea { font-size: 16px; }
 /* components/pull.tsx has its own pull to reload, so the browser's own one stays off there. */
 html:has([data-pull]), html:has([data-pull]) body { overscroll-behavior-y: none; }
+[data-pulled] > :not([data-still]) { translate: 0 var(--pull); will-change: translate; }
 .noscroll { scrollbar-width: none; }
 .noscroll::-webkit-scrollbar { display: none; }
 .num { font-variant-numeric: tabular-nums; }

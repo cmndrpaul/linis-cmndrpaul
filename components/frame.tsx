@@ -68,7 +68,7 @@ function Pane({ id, back, places, ...p }: { id: string; back: boolean; places: R
 export function Screens({ id, move, back = move === "back", children }: { id: string; move: Move; back?: boolean; children: React.ReactNode }) {
   const places = useRef<Record<string, number>>({});
   return (
-    <Pull className="min-h-0 flex-1">
+    <Pull id={id} className="min-h-0 flex-1">
       <AnimatePresence initial={false} custom={move}>
         <Pane key={id} id={id} back={back} places={places.current} custom={move} variants={variants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.26, ease }} className="absolute inset-0 flex flex-col">{children}</Pane>
       </AnimatePresence>

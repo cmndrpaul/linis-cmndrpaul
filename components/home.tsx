@@ -24,15 +24,15 @@ export function Home() {
   return (
     <>
       <div className={`noscroll flex-1 overflow-y-auto px-4 pb-28 pt-5 sm:wide lg:pb-8 lg:pt-8 ${list.length ? "" : emptyPage}`}>
-        <div className="flex items-center justify-between gap-3">
+        <div data-still className="flex items-center justify-between gap-3">
           <Press onClick={() => setPick(true)} className="flex h-11 min-w-0 items-center gap-2">
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface"><MapPin size={19} weight="fill" className="text-leaf" /></span>
             <span className="truncate font-bold">{unit ? unitLabel(unit) : t("Add your condo unit")}</span><CaretDown size={15} weight="bold" className="shrink-0" />
           </Press>
           <Press onClick={() => reset({ name: "profile" })} aria-label={t("Your profile")} className="shrink-0 rounded-full"><Avatar user={user} className="size-11" /></Press>
         </div>
-        <h1 className={`mt-2 text-balance ${pageTitle}`}>{t("What do you need, {name}?", { name: user.name.split(" ")[0] })}</h1>
-        <label className="mt-2.5 flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 transition-colors focus-within:border-leaf lg:mt-4 lg:h-12">
+        <h1 data-still className={`mt-2 text-balance ${pageTitle}`}>{t("What do you need, {name}?", { name: user.name.split(" ")[0] })}</h1>
+        <label data-still className="mt-2.5 flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 transition-colors focus-within:border-leaf lg:mt-4 lg:h-12">
           <MagnifyingGlass size={19} className="text-mute" />
           <input value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("Search services")} placeholder={t("Search plumbing, aircon")} className="min-w-0 flex-1 bg-transparent outline-none! placeholder:text-mute" />
         </label>

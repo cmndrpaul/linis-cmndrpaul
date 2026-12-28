@@ -68,7 +68,7 @@ export function AdminShell({ pending, user, children }: { pending: number; user:
         </motion.aside>
 
         {/* The Profile page has inner screens with their own titles, so it gets the whole space. */}
-        {at === PROFILE && !busy ? <div className="relative flex h-dvh flex-col overflow-clip">{children}</div> : <Pull page>
+        {at === PROFILE && !busy ? <div className="relative flex h-dvh flex-col overflow-clip">{children}</div> : <Pull page id={at}>
           <AdminHeader title={title} right={at !== PROFILE && <Link href={PROFILE} onClick={go(PROFILE)} aria-label="Your profile" className="block rounded-full"><Avatar user={user} className="size-11" /></Link>} />
           <main className="mx-auto max-w-6xl px-3 pb-28 sm:px-4 lg:mx-0 lg:px-6 lg:pb-6">{busy ? <ListSkeleton /> : children}</main></Pull>}
 

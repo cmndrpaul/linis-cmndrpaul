@@ -76,7 +76,7 @@ A request that nobody takes within an hour after its start time is cancelled. Th
 - Not every job is a clean: write “job” or “booking” in shared texts. The person is still called a cleaner.
 - Search keywords come from the job title and are never shown or typed in. Add a line to `RELATED` in `lib/search.ts` only when a new kind of job needs related words.
 - The admin adds services with a photo on the Services page. The photo goes to the bucket (`services/`), and everyone who is logged in can see it. The first ten also have a photo in `PHOTOS`, an icon in `components/ui.tsx` and Taglish lines.
-- Pulling down moves the whole screen with a transform, so a `fixed` element inside `Pull` would move too. Draw it on `document.body`, as `FloatingAdd` does.
+- Pulling down stretches only the scrolling part, and headers above it stay. Put `data-still` on a header that is inside it, as on Home. A `fixed` element inside the scrolling part would move too, so draw it on `document.body`, as `FloatingAdd` does.
 - Give a long form in a `Sheet` the `keep` prop, so a tap outside can’t lose what was typed.
 - Empty lists use `Empty`: one large icon, one small icon, a title and what to do next, in the middle of the space (`emptyPage`, `emptyCard`).
 - Signed-in screens fill the window: no phone frame on desktop. Use `sm:wide` for lists and `sm:slim` for reading and forms. Login screens stay a centred card.
