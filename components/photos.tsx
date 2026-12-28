@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { type JobPhoto, MAX_PHOTO } from "@/lib/data";
+import { useT } from "@/lib/i18n";
 
 /** Makes the upload small and quick on mobile data. The server then converts it to WebP. */
 async function shrink(file: File): Promise<Blob> {
@@ -21,6 +22,20 @@ async function shrink(file: File): Promise<Blob> {
   } finally { URL.revokeObjectURL(src); }
 }
 
+/** Sends one photo. Returns what went wrong, or an empty string when it was saved. */
+export const upload = async (query: string, f: File) => (await send(query, f)).error;
+/** The same, and also returns the photo's key when the server gives one. */
+export async function send(query: string, f: File): Promise<{ error: string; key?: string }> {
+  if (f.size > MAX_PHOTO) return { error: "Photos can be up to 5 MB." };
+  let body: Blob;
+  try { body = await shrink(f); } catch { return { error: "We couldn’t open that photo. Try a JPG or PNG." }; }
+  try {
+    const r = await fetch(`/api/uploads?${query}`, { method: "POST", body, headers: { "content-type": "image/jpeg" } });
+    const answer = await r.json().catch(() => null);
+    return r.ok ? { error: "", key: answer?.key } : { error: answer?.error ?? "That didn’t upload. Please try again." };
+  } catch { return { error: "No connection. Please try again." }; }
+}
+
 function useUpload(query: string) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -28,25 +43,17 @@ function useUpload(query: string) {
   const send = async (files: FileList | null) => {
     if (!files?.length) return;
     setBusy(true); setError("");
-    for (const f of [...files]) {
-      if (f.size > MAX_PHOTO) { setError("Photos can be up to 5 MB."); break; }
-      let body: Blob;
-      try { body = await shrink(f); } catch { setError("We couldn’t open that photo. Try a JPG or PNG."); break; }
-      try {
-        const r = await fetch(`/api/uploads?${query}`, { method: "POST", body, headers: { "content-type": "image/jpeg" } });
-        if (!r.ok) { setError((await r.json().catch(() => null))?.error ?? "That didn’t upload. Please try again."); break; }
-      } catch { setError("No connection. Please try again."); break; }
-    }
+    for (const f of [...files]) { const problem = await upload(query, f); if (problem) { setError(problem); break; } }
     router.refresh(); setBusy(false);
   };
   return { busy, error, setError, send };
 }
-const Oops = ({ children }: { children: string }) => <p aria-live="polite" className="text-sm font-semibold text-rust empty:hidden">{children}</p>;
+function Oops({ children }: { children: string }) { const t = useT(); return <p aria-live="polite" className="text-sm font-semibold text-rust empty:hidden">{children && t(children)}</p>; }
 
 export function DocRow({ to, label, src }: { to: "id" | "nbi"; label: string; src: string | null }) {
   const { busy, error, send } = useUpload(`to=${to}`);
   return (
-    <div className="rounded-2xl bg-white p-2.5">
+    <div className="rounded-2xl bg-surface p-2.5">
       <div className="flex items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {src ? <img src={src} alt={`Your ${label}`} className="h-14 w-20 shrink-0 rounded-xl bg-mint object-cover" /> : <span className="grid h-14 w-20 shrink-0 place-items-center rounded-xl bg-mint"><IdentificationCard size={26} className="text-leaf" /></span>}
@@ -70,23 +77,23 @@ export function Thumbs({ photos, label, onRemove, children }: { photos: JobPhoto
           <span key={p.id} className="relative">
             <button type="button" onClick={() => setOpen(p.id)} aria-label={`Open ${label} photo ${i + 1}`} className="block size-16 overflow-hidden rounded-xl bg-mint">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/api/files/photo/${p.id}`} alt="" loading="lazy" className="size-full object-cover" /></button>
-            {onRemove && <button type="button" onClick={() => onRemove(p.id)} aria-label={`Remove ${label} photo ${i + 1}`} className="absolute -right-1.5 -top-1.5 grid size-7 place-items-center rounded-full bg-ink text-white"><X size={14} weight="bold" /></button>}
+              <img src={`/api/files/photo/${p.id}?w=240`} alt="" loading="lazy" className="size-full object-cover" /></button>
+            {onRemove && <button type="button" onClick={() => onRemove(p.id)} aria-label={`Remove ${label} photo ${i + 1}`} className="absolute -right-1.5 -top-1.5 grid size-7 place-items-center rounded-full bg-ink text-surface"><X size={14} weight="bold" /></button>}
           </span>))}
         {children}
       </div>
       <AnimatePresence>{open && (
-        <motion.div role="dialog" aria-modal="true" aria-label={`${label} photo`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={() => setOpen(null)} className="fixed inset-0 z-50 grid place-items-center bg-ink/90 p-3">
+        <motion.div role="dialog" aria-modal="true" aria-label={`${label} photo`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={() => setOpen(null)} className="fixed inset-0 z-50 grid place-items-center bg-black/90 p-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <motion.img src={`/api/files/photo/${open}`} alt={`${label} photo`} initial={{ scale: 0.94 }} animate={{ scale: 1 }} transition={{ duration: 0.2 }} className="max-h-[88dvh] max-w-full rounded-xl object-contain" />
-          <button type="button" autoFocus aria-label="Close photo" className="absolute right-3 top-3 grid size-11 place-items-center rounded-full bg-white"><X size={20} weight="bold" /></button>
+          <button type="button" autoFocus aria-label="Close photo" className="absolute right-3 top-3 grid size-11 place-items-center rounded-full bg-surface"><X size={20} weight="bold" /></button>
         </motion.div>)}</AnimatePresence>
     </>
   );
 }
 
 export function JobPhotos({ jobId, kind, photos, canAdd, canRemove }: { jobId: string; kind: "before" | "after"; photos: JobPhoto[]; canAdd: boolean; canRemove: boolean }) {
-  const router = useRouter();
+  const router = useRouter(), t = useT();
   const { busy, error, setError, send } = useUpload(`to=${kind}&booking=${jobId}`);
   const mine = photos.filter((p) => p.kind === kind), label = kind === "before" ? "Before" : "After";
   if (!canAdd && !mine.length) return null;
@@ -95,11 +102,11 @@ export function JobPhotos({ jobId, kind, photos, canAdd, canRemove }: { jobId: s
     setError(r?.ok ? "" : "That didn’t work. Please try again."); router.refresh();
   };
   return (
-    <div className="grid gap-1"><p className="text-sm font-semibold">{label} photos</p>
-      <Thumbs photos={mine} label={label} onRemove={canRemove ? remove : undefined}>
+    <div><div className="flex items-center gap-3"><p className="w-14 shrink-0 text-[15px] font-semibold leading-tight">{t(`${label} photos`)}</p>
+      <div className="min-w-0 flex-1"><Thumbs photos={mine} label={label} onRemove={canRemove ? remove : undefined}>
         {canAdd && mine.length < 6 && <label className={`grid size-16 cursor-pointer place-items-center rounded-xl border border-dashed border-mute text-mute focus-within:outline-2 focus-within:outline-leaf ${busy ? "animate-pulse" : ""}`}><Camera size={24} />
           <input type="file" accept="image/*" multiple disabled={busy} aria-label={`Add ${label.toLowerCase()} photos`} className="sr-only" onChange={(e) => { send(e.target.files); e.target.value = ""; }} /></label>}
-      </Thumbs>
+      </Thumbs></div></div>
       <Oops>{error}</Oops>
     </div>
   );

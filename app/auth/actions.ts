@@ -25,6 +25,7 @@ export async function signIn(_: FormState, f: FormData): Promise<FormState> {
   if (!email || !password) return { email, error: "Enter your email and password." };
   const { error } = await auth.signIn.email({ email, password });
   if (error?.code === "email_not_confirmed") return { email, verify: true };
+  if (error && error.status !== 401 && error.status !== 429) console.error("Login failed:", error.status, error.code); // never the email or password
   if (error) return { email, error: error.status === 401 || /invalid/i.test(error.message ?? "") ? "Wrong email or password." : error.status === 429 ? "Too many tries. Wait a minute, then try again." : "We couldn’t log you in. Please try again." };
   redirect(after(f));
 }

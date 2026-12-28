@@ -1,12 +1,13 @@
 "use server";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
+import { mobile } from "@/lib/guard";
 import { requireRole } from "@/lib/session";
 
 export async function apply(_: { error?: string } | null, f: FormData): Promise<{ error?: string } | null> {
   const user = await requireRole("customer");
-  const phone = String(f.get("phone") ?? "").replace(/[\s-]/g, "").replace(/^0/, "+63");
-  if (!/^\+639\d{9}$/.test(phone)) return { error: "Enter a PH mobile number, like 0917 123 4567." };
+  const phone = mobile(f.get("phone"));
+  if (!phone) return { error: "Enter a PH mobile number, like 0917 123 4567." };
   const rows = await sql`
     with p as (
       update profiles set role = 'cleaner', phone = ${phone}

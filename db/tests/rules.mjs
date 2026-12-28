@@ -45,6 +45,11 @@ await run("starting too early is not", works("09:00", "12:00"), "division by zer
 await run("finishing too late is not", works("13:00", "15:30"), "division by zero");
 await run("a weekly day off is not", works("10:00", "12:00", "2030-01-06"), "division by zero");
 await run("a chosen day off is not", works("10:00", "12:00", "2030-01-07"), "division by zero");
+const tell = (who, kind) => db.query(`insert into notifications (user_id, title, kind) values (${id(who)}, 'x', '${kind}') returning id`).then((r) => r.rowCount);
+await db.query(`update profiles set muted_notices = '{progress}' where id in (${id(1)}, ${id(3)})`);
+const sent = [await tell(1, "progress"), await tell(1, "booking"), await tell(1, "important"), await tell(3, "progress")].join();
+await run("a switched-off notification is skipped, for customers only", sent === "0,1,1,1" ? "select 1" : `select 'got ${sent}'::int`, "ok");
+await run("important notifications can't be switched off", `update profiles set muted_notices = '{important}' where id = ${id(1)}`, "muted_notices");
 await db.query("rollback");
 await db.end();
 console.log(failed ? `${failed} failed` : "all passed");
