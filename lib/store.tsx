@@ -1,9 +1,10 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Result } from "@/app/home/actions";
 import type { Move } from "@/components/frame";
 import { attempt } from "./attempt";
+import { useBack } from "./back";
 import type { AppUser, Booking, CustomerData, Size } from "./data";
 
 export type Tab = "home" | "bookings" | "notices" | "profile";
@@ -22,7 +23,8 @@ function useAppState(user: AppUser, data: CustomerData) {
     const id = new URLSearchParams(location.search).get("booking");
     return data.bookings.some((b) => b.id === id) ? [{ name: "bookings" }, { name: "status", bookingId: id! }] : [{ name: "home" }];
   });
-  useEffect(() => { if (location.search) history.replaceState(history.state, "", "/home"); }, []);
+  // Before useBack adds to the history, so the booking is not in those addresses.
+  useLayoutEffect(() => { if (location.search) history.replaceState(history.state, "", "/home"); }, []);
   const [move, setMove] = useState<Move>("fade");
   const [returning, setReturning] = useState(false);
   // Kept while a booking or service is open, so going back shows the same list.
@@ -34,6 +36,8 @@ function useAppState(user: AppUser, data: CustomerData) {
   const go = useCallback((r: Route, m: Move = "forward") => { setMove(m); setReturning(false); setStack((s) => [...s, r]); }, []);
   const reset = useCallback((r: Route, m: Move = "fade") => { setMove(m); setReturning(false); setPast(false); setQ(""); setStack([r]); }, []);
   const back = useCallback((m: Move = "back") => { setMove(m); setReturning(true); setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)); }, []);
+  // From a main page, going back leaves the app. "Request sent" isn't one, so it goes to Home.
+  useBack(stack.length - 1 + (stack[0].name === "success" ? 1 : 0), (m) => (stack.length > 1 ? back(m) : reset({ name: "home" })));
   const say = useCallback((t: string) => { clearTimeout(timer.current); setToast(t); timer.current = setTimeout(() => setToast(null), 3000); }, []);
   /** Runs a server action and shows its error, if any. `quiet` is for forms that show the error themselves. */
   const run = useCallback(async (action: () => Promise<Result>, done?: string, quiet = false): Promise<Result> => {

@@ -19,10 +19,13 @@ const press = `(function(){var el,at;function off(now){var e=el,w=now?0:Math.max
 addEventListener("pointerdown",function(e){off(1);var t=e.target.closest&&e.target.closest("button,a,label");if(t){el=t;at=Date.now();t.setAttribute("data-press","")}},true);
 addEventListener("pointerup",function(){off()},true);addEventListener("pointercancel",function(){off(1)},true)})()`;
 
+// The back button: lib/back.ts must hear it before Next.js does, and listeners run in the order they were added.
+const back = `addEventListener("popstate",function(e){if(window.linisBack)window.linisBack(e)},true)`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: theme + ";" + press }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: theme + ";" + press + ";" + back }} /></head>
       <body>{children}</body>
     </html>
   );

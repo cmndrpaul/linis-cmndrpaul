@@ -2,6 +2,7 @@
 import { Buildings, Check, MapPin, Plus, Trash } from "@phosphor-icons/react";
 import { useState } from "react";
 import { addUnit, removeUnit } from "@/app/home/actions";
+import { useBack } from "@/lib/back";
 import { SIZES, type Size, type Unit } from "@/lib/data";
 import { useT } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
@@ -81,6 +82,7 @@ export function UnitPicker({ open, onClose, adding = false }: { open: boolean; o
   const [add, setAdd] = useState(false);
   const close = () => { setAdd(false); onClose(); };
   const form = add || adding || !units.length;
+  useBack(open && add && !adding && units.length ? 1 : 0, () => setAdd(false));
   return (
     <Sheet open={open} onClose={close} title={t(form ? "Add a unit" : "Where should we go?")}>
       {form ? <UnitForm onDone={close} /> : (

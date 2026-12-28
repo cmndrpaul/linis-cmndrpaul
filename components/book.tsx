@@ -3,6 +3,7 @@ import { Broom, Buildings, CalendarBlank, Leaf, Clock, DoorOpen, Money, Plus, Sn
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { createBooking } from "@/app/home/actions";
+import { useBack } from "@/lib/back";
 import { DAYS_AHEAD, TIMES, dateLabel, dayAt, fits, hrs, peso, quote, timeLabel, unitLabel, weekday } from "@/lib/data";
 import { useT } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
@@ -43,12 +44,13 @@ export function Book({ id, addons: preset = [] }: { id: string; addons?: string[
   const [time, setTime] = useState("");
   const [add, setAdd] = useState(false);
   const [busy, setBusy] = useState(false);
-  if (!s) return <><TopBar title={t("Service not available")} onBack={() => back()} /><Empty I={Broom} Small={Leaf} title={t("We don’t offer this right now")} text={t("Go back to see our other services.")} /></>;
   // Extras only go with a cleaning, so other services skip that step.
-  const steps = s.extras ? [0, 1, 2, 3] : [0, 2, 3], at = steps.indexOf(step);
+  const steps = s?.extras ? [0, 1, 2, 3] : [0, 2, 3], at = steps.indexOf(step);
+  const move = (n?: number) => (n === undefined ? back() : setStep([n, n > step ? 1 : -1]));
+  useBack(Math.max(at, 0), () => move(steps[at - 1]));
+  if (!s) return <><TopBar title={t("Service not available")} onBack={() => back()} /><Empty I={Broom} Small={Leaf} title={t("We don’t offer this right now")} text={t("Go back to see our other services.")} /></>;
   const { total, minutes } = quote(s, size, addons, all);
   const slot = time && fits(time, minutes) ? time : "";
-  const move = (n?: number) => (n === undefined ? back() : setStep([n, n > step ? 1 : -1]));
   const confirm = async () => {
     if (!unit) return;
     setBusy(true);

@@ -3,6 +3,7 @@ import { ArrowLeft, Broom, Couch, Fan, Hammer, HardHat, type Icon, Package, Pain
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useBack } from "@/lib/back";
 import { PHOTOS, type Person, type Status, initials, peso } from "@/lib/data";
 import { useT } from "@/lib/i18n";
 import { innerTitle, pageTitle } from "@/lib/styles";
@@ -91,6 +92,7 @@ function useEscape(open: boolean, onClose: () => void) {
  */
 export function Popup({ open, onClose, title, easy = false, children }: { open: boolean; onClose: () => void; title: string; easy?: boolean; children: React.ReactNode }) {
   useEscape(open, onClose);
+  useBack(open ? 1 : 0, onClose);
   // Inside the customer and cleaner screens. The admin pages have no frame, so there it covers the window.
   const card = typeof document === "undefined" ? null : document.querySelector("[data-frame]");
   const frame = card ?? (typeof document === "undefined" ? null : document.body);
@@ -134,6 +136,7 @@ export function Ask({ open, I, good = false, title, detail, text, no, yes, busy,
 export function Sheet({ open, onClose, title, right, keep = false, children }: { open: boolean; onClose: () => void; title: string; keep?: boolean; right?: React.ReactNode; children: React.ReactNode }) {
   const t = useT();
   useEscape(open && !keep, onClose);
+  useBack(open ? 1 : 0, onClose);
   // Drawn on the frame itself, so it covers the floating bar.
   // The admin pages have no frame, so there it covers the window.
   const card = typeof document === "undefined" ? null : document.querySelector("[data-frame]");

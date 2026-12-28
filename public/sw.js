@@ -19,6 +19,12 @@ self.addEventListener("notificationclick", (e) => {
     const open = all.find((w) => ["/home", "/cleaner"].includes(new URL(w.url).pathname));
     if (!open) return self.clients.openWindow(url);
     await open.focus();
-    return open.navigate(url).catch(() => self.clients.openWindow(url));
+    // The page opens it itself, so its back button still works. If it doesn't answer, open it from here.
+    const heard = await new Promise((done) => {
+      const { port1, port2 } = new MessageChannel();
+      port1.onmessage = () => done(true); setTimeout(() => done(false), 1000);
+      open.postMessage({ open: url }, [port2]);
+    });
+    return heard || open.navigate(url).catch(() => self.clients.openWindow(url));
   }));
 });

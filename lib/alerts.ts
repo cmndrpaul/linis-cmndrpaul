@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { removeDevice, saveDevice } from "@/app/alert-actions";
+import { openHere } from "./back";
 import { type Lang, usePref, writePref } from "./prefs";
 
 // Alerts that arrive while Linis is closed. The choice is kept per person on this device. public/sw.js shows them.
@@ -74,7 +75,12 @@ export function useAlertSync(user: string, lang: Lang) {
   useEffect(() => { if (on) connect(user, lang).catch(() => {}); }, [on, lang, user]);
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
-    const news = () => router.refresh();
+    // A tapped alert sends the address to open, and waits to hear that it arrived.
+    const news = (e: MessageEvent) => {
+      if (!e.data?.open) return router.refresh();
+      e.ports[0]?.postMessage("ok");
+      openHere(e.data.open);
+    };
     navigator.serviceWorker.addEventListener("message", news);
     return () => navigator.serviceWorker.removeEventListener("message", news);
   }, [router]);

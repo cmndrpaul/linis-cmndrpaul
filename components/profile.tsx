@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { changePassword, updateProfile } from "@/app/profile-actions";
 import { attempt } from "@/lib/attempt";
 import { authClient } from "@/lib/auth/client";
+import { useBack } from "@/lib/back";
 import { MAX_BIO, type Person, dayAt } from "@/lib/data";
 import { useLang, useT } from "@/lib/i18n";
 import { setDark, setLangPref, useDark } from "@/lib/prefs";
@@ -90,6 +91,7 @@ function EditProfile({ user, admin, say, onDone }: { user: Person; admin: boolea
   const photoSrc = photo?.src, pickedSrc = picked?.src;
   useEffect(() => () => { if (photoSrc) URL.revokeObjectURL(photoSrc); }, [photoSrc]);
   useEffect(() => () => { if (pickedSrc) URL.revokeObjectURL(pickedSrc); }, [pickedSrc]);
+  useBack(cropping && picked ? 1 : 0, () => setCropping(false));
   if (cropping && picked) return (
     <Crop key={picked.src} src={picked.src} start={picked.spot} onBack={() => setCropping(false)}
       onFail={() => { setPicked(null); setPhoto(null); setCropping(false); setError("We couldn’t open that photo. Try a JPG or PNG."); }}

@@ -18,7 +18,7 @@ This list is what's left.
 - [ ] **Privacy policy:** a first version is in the app (`components/about.tsx`). Have it checked against the Data Privacy Act, because the app stores IDs and NBI clearances, and add a contact email
 - [ ] **Terms of service:** not written yet
 - [ ] **Vercel plan:** the free one is for non-commercial use
-- [ ] **Test on real phones:** at least one iPhone and one Android. Include alerts: on iPhone they only work after Linis is added to the Home Screen
+- [ ] **Test on real phones:** at least one iPhone and one Android. Include the back button and swipe, and alerts: on iPhone they only work after Linis is added to the Home Screen
 - [ ] **Check speed and login limits on the live site:** `vercel.json` puts the server in Singapore, next to the database. After going live, test that wrong passwords still get blocked and that one person's tries don't block others. In testing, a login failed once with “We couldn’t log you in” and then worked. If it happens again, look for “Login failed” in the Vercel logs
 
 ## Missing features

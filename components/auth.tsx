@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { resendCode, signIn, signUp, verifyEmail } from "@/app/auth/actions";
 import { authClient } from "@/lib/auth/client";
+import { useBack } from "@/lib/back";
 import { peso } from "@/lib/data";
 import { innerTitle } from "@/lib/styles";
 import { Split } from "./split";
@@ -42,6 +43,7 @@ const GoogleG = () => (
 
 /** `from` is the lowest price of a regular clean. */
 export function Welcome({ from }: { from: number | null }) {
+  useBack(0, () => {}); // so the pages from before logging out are not behind this one
   const rise = (delay: number) => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.35, delay, ease } });
   const facts = [{ I: ShieldCheck, text: "ID and NBI clearance checked" }, ...(from ? [{ I: Tag, text: `Regular clean from ${peso(from)}` }] : []), { I: Money, text: "Pay in cash after the clean" }];
   return (

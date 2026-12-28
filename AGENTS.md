@@ -15,6 +15,7 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Motion, Phosphor 
 | `components/profile.tsx`, `app/profile-actions.ts` | Profile page parts for customers, cleaners and admins: edit pop-up, settings, password |
 | `components/{account,work,about}.tsx` | Customer profile and notifications, cleaner profile, privacy policy and About |
 | `components/frame.tsx` | Side menu on desktop and floating bar on phones, for customers and cleaners |
+| `lib/back.ts` | Makes the phone’s back button and swipe work inside the app |
 | `lib/alerts.ts`, `components/alerts.tsx`, `app/alert-actions.ts`, `public/sw.js` | Alerts on a device: the first-login question, the switch, saving and showing |
 | `lib/push.ts` | Sends alerts from the server |
 | `components/pull.tsx` | Pull down at the top to reload, on every signed-in screen |
@@ -73,6 +74,7 @@ A request that nobody takes within an hour after its start time is cancelled. Th
 - A tap must show at once: mark the new tab first and show a skeleton while the page loads (`useNav` in `components/admin.tsx`).
 - Buttons and links shrink while pressed through one rule in `app/globals.css` and a small script in `app/layout.tsx` that marks touches at once, so don't add your own press effect. Use `Ask` in `components/ui.tsx` to confirm before removing something or logging out.
 - On the admin's Cleaners, Services and Buildings pages, one row is open at a time (`Fold`) and typed text is kept while it is closed.
+- The phone’s back button closes a pop-up, or goes back one screen or step. From a main page (any tab) it leaves the app, so change main pages with `replace`. A new screen, step or pop-up that isn’t a `Sheet` or `Popup` needs `useBack` from `lib/back.ts`, which only hears the button because of a script in `app/layout.tsx`.
 - Going back returns to the same scroll position, and opening a page or tab starts at the top. `Screens` in `components/frame.tsx` does this for each screen’s first `overflow-y-auto`.
 - Not every job is a clean: write “job” or “booking” in shared texts. The person is still called a cleaner.
 - Search keywords come from the job title and are never shown or typed in. Add a line to `RELATED` in `lib/search.ts` only when a new kind of job needs related words.

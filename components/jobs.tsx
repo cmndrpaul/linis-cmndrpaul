@@ -5,6 +5,7 @@ import { unstable_rethrow } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { cashReceived, clearUpdates, declineJob, moveJob, takeJob, undoCash } from "@/app/cleaner/job-actions";
 import { OFFLINE } from "@/lib/attempt";
+import { useBack } from "@/lib/back";
 import { type Person, type Work, dateLabel, peso, timeLabel } from "@/lib/data";
 import { LangProvider, useT } from "@/lib/i18n";
 import type { Job, OpenJob, Schedule } from "@/lib/ops";
@@ -170,12 +171,13 @@ export function Jobs(props: Props) {
   return <MotionConfig reducedMotion="user"><LangProvider><Shell {...props} /></LangProvider></MotionConfig>;
 }
 
-type At = { tab: (typeof TABS)[number]["id"]; page?: SettingsPage; move: Move };
+type At = { tab: (typeof TABS)[number]["id"]; page?: SettingsPage; move: Move; returning?: boolean };
 function Shell({ user, work, jobs, open, updates, month, schedule }: Props) {
   const t = useT();
-  const [{ tab, page, move }, setAt] = useState<At>({ tab: "Jobs", move: "fade" });
+  const [{ tab, page, move, returning }, setAt] = useState<At>({ tab: "Jobs", move: "fade" });
   const setTab = (id: At["tab"]) => { if (id !== tab || page) setAt({ tab: id, move: "fade" }); };
-  const back = () => setAt({ tab: "Profile", move: "back" });
+  const leave = (m: Move) => setAt({ tab: "Profile", move: m, returning: true }), back = () => leave("back");
+  useBack(page ? 1 : 0, leave);
   const [paid, setPaid] = useState<Job | null>(null), closePaid = useCallback(() => setPaid(null), []);
   const [toast, setToast] = useState<string | null>(null);
   useEffect(() => { if (!toast) return; const x = setTimeout(() => setToast(null), 3000); return () => clearTimeout(x); }, [toast]);
@@ -189,7 +191,7 @@ function Shell({ user, work, jobs, open, updates, month, schedule }: Props) {
     <Frame tabs={tabs} at={tab} onTab={setTab} bar={!page} name={t("Main")} logout={t("Log out")} person={<Me user={user} onClick={() => setTab("Profile")} />}>
       <AutoRefresh seconds={15} />
       <AlertsPrompt user={user.id} who="cleaner" />
-      <Screens id={page ?? (tab === "Profile" ? tab : "work")} move={move}>
+      <Screens id={page ?? (tab === "Profile" ? tab : "work")} move={move} back={returning}>
         {page === "security" ? <Security back={back} say={setToast} /> : page === "alerts" ? <CleanerAlerts user={user.id} back={back} /> : page === "privacy" ? <Privacy back={back} /> : page === "about" ? <About back={back} />
           : tab === "Profile" ? <CleanerProfile user={user} work={work} go={(p) => setAt({ tab, page: p, move: "forward" })} say={setToast} /> : <>
         <TopBar wide title={t("Hi, {name}", { name: user.name.split(" ")[0] })} sub={<>{t("This month:")} <b className="text-ink">{t(month.cleans === 1 ? "{n} job" : "{n} jobs", { n: month.cleans })}</b>, <b className="text-ink">{peso(month.cash)}</b> {t("cash received")}</>} right={<Press onClick={() => setTab("Profile")} aria-label={t("Your profile")} className="shrink-0 rounded-full"><Avatar user={user} className="size-11" /></Press>} />

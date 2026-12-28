@@ -29,7 +29,7 @@ function useNav(current: string) {
   const go = (href: string) => (e: React.MouseEvent) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // let the browser open a new tab
     e.preventDefault();
-    start(() => { setAt(href); router.push(href); });
+    start(() => { setAt(href); router.replace(href); });
   };
   return { at, busy, go };
 }
