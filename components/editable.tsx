@@ -2,7 +2,8 @@
 import { CaretDown, Plus } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { unstable_rethrow } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
+import { createPortal } from "react-dom";
 import { setVisible } from "@/app/admin/menu-actions";
 import type { FormResult } from "@/lib/guard";
 import { Press, Problem, Quiet, ease } from "./ui";
@@ -51,10 +52,14 @@ export function EditForm({ kind, id, name, on, action, version, note, className 
 }
 
 /** Floats over a list: above the bottom bar on phones and tablets, in the corner on desktop. The empty space beside it lets taps through. Give the list pb-16. */
-export const FloatingAdd = ({ label, onClick }: { label: string; onClick: () => void }) => (
+const noop = () => () => {};
+export function FloatingAdd({ label, onClick }: { label: string; onClick: () => void }) {
+  // Drawn on the page itself, so it stays in place while the list is pulled down to reload.
+  const ready = useSyncExternalStore(noop, () => true, () => false);
+  return ready && createPortal(
   <div className="pointer-events-none fixed inset-x-0 bottom-[calc(max(12px,env(safe-area-inset-bottom))+80px)] z-10 mx-auto flex max-w-6xl justify-end px-3 sm:px-4 lg:bottom-6 lg:left-60 lg:mx-0 lg:px-6">
-    <Press aria-haspopup="dialog" onClick={onClick} className="pointer-events-auto flex h-12 items-center gap-2 rounded-full bg-ink pl-4 pr-5 font-bold text-surface shadow-lg shadow-black/20"><Plus size={17} weight="bold" />{label}</Press></div>
-);
+    <Press aria-haspopup="dialog" onClick={onClick} className="pointer-events-auto flex h-12 items-center gap-2 rounded-full bg-ink pl-4 pr-5 font-bold text-surface shadow-lg shadow-black/20"><Plus size={17} weight="bold" />{label}</Press></div>, document.body);
+}
 
 /** Adds something new. The button waits until every required field is filled in. */
 export function AddForm({ label, action, onDone, children }: { label: string; action: Action; onDone: () => void; children: React.ReactNode }) {

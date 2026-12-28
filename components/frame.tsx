@@ -7,6 +7,7 @@ import type { Person } from "@/lib/data";
 import { useT } from "@/lib/i18n";
 import { floatingBar, floatingItem } from "@/lib/styles";
 import { LogOut } from "./logout";
+import { Pull } from "./pull";
 import { Avatar, ease } from "./ui";
 
 export type FrameTab<Id extends string> = { id: Id; label: string; Icon: Icon; mark?: React.ReactNode };
@@ -67,11 +68,11 @@ function Pane({ id, back, places, ...p }: { id: string; back: boolean; places: R
 export function Screens({ id, move, back = move === "back", children }: { id: string; move: Move; back?: boolean; children: React.ReactNode }) {
   const places = useRef<Record<string, number>>({});
   return (
-    <div className="relative min-h-0 flex-1">
+    <Pull className="min-h-0 flex-1">
       <AnimatePresence initial={false} custom={move}>
         <Pane key={id} id={id} back={back} places={places.current} custom={move} variants={variants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.26, ease }} className="absolute inset-0 flex flex-col">{children}</Pane>
       </AnimatePresence>
-    </div>
+    </Pull>
   );
 }
 

@@ -17,6 +17,7 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Motion, Phosphor 
 | `components/frame.tsx` | Side menu on desktop and floating bar on phones, for customers and cleaners |
 | `lib/alerts.ts`, `components/alerts.tsx`, `app/alert-actions.ts`, `public/sw.js` | Alerts on a device: the first-login question, the switch, saving and showing |
 | `lib/push.ts` | Sends alerts from the server |
+| `components/pull.tsx` | Pull down at the top to reload, on every signed-in screen |
 | `components/crop.tsx` | Move and zoom a profile picture before it uploads |
 | `components/{skeleton,empty}.tsx` | Loading shapes and empty lists |
 | `app/cleaner`, `components/{cleaner,jobs,schedule,photos}.tsx` | Cleaner application, jobs, schedule, photos |
@@ -75,6 +76,7 @@ A request that nobody takes within an hour after its start time is cancelled. Th
 - Not every job is a clean: write “job” or “booking” in shared texts. The person is still called a cleaner.
 - Search keywords come from the job title and are never shown or typed in. Add a line to `RELATED` in `lib/search.ts` only when a new kind of job needs related words.
 - The admin adds services with a photo on the Services page. The photo goes to the bucket (`services/`), and everyone who is logged in can see it. The first ten also have a photo in `PHOTOS`, an icon in `components/ui.tsx` and Taglish lines.
+- Pulling down moves the whole screen with a transform, so a `fixed` element inside `Pull` would move too. Draw it on `document.body`, as `FloatingAdd` does.
 - Give a long form in a `Sheet` the `keep` prop, so a tap outside can’t lose what was typed.
 - Empty lists use `Empty`: one large icon, one small icon, a title and what to do next, in the middle of the space (`emptyPage`, `emptyCard`).
 - Signed-in screens fill the window: no phone frame on desktop. Use `sm:wide` for lists and `sm:slim` for reading and forms. Login screens stay a centred card.
