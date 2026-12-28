@@ -3,7 +3,7 @@ import { Hourglass, IdentificationCard, Prohibit, SignOut, XCircle } from "@phos
 import { useActionState } from "react";
 import { apply } from "@/app/cleaner/actions";
 import { AutoRefresh } from "./act";
-import { Middle, PageBar, Phone } from "./auth";
+import { Door, Middle, PageBar, Phone } from "./auth";
 import { LogOut } from "./logout";
 import { DocRow } from "./photos";
 import { Field, Primary, Problem, TopBar } from "./ui";
@@ -11,7 +11,7 @@ import { Field, Primary, Problem, TopBar } from "./ui";
 export function Apply() {
   const [state, action, pending] = useActionState(apply, null);
   return (
-    <Phone>
+    <Door>
       <PageBar title="Apply as a cleaner" back="/home" />
       <Middle><form action={action} className="grid grid-cols-1 gap-3">
         <p className="text-mute">We’ll review your application before you can take jobs. This account will become a cleaner account.</p>
@@ -20,7 +20,7 @@ export function Apply() {
         <Problem>{state?.error}</Problem>
         <Primary type="submit" disabled={pending}>{pending ? "Sending…" : "Send application"}</Primary>
       </form></Middle>
-    </Phone>
+    </Door>
   );
 }
 

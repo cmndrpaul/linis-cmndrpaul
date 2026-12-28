@@ -18,6 +18,7 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Motion, Phosphor 
 | `lib/alerts.ts`, `components/alerts.tsx`, `app/alert-actions.ts`, `public/sw.js` | Alerts on a device: the first-login question, the switch, saving and showing |
 | `lib/push.ts` | Sends alerts from the server |
 | `components/pull.tsx` | Pull down at the top to reload, on every signed-in screen |
+| `components/split.tsx` | Desktop layout of the welcome, login and sign-up pages. Its sizes are under `.split` in `app/globals.css` |
 | `components/crop.tsx` | Move and zoom a profile picture before it uploads |
 | `components/{skeleton,empty}.tsx` | Loading shapes and empty lists |
 | `app/cleaner`, `components/{cleaner,jobs,schedule,photos}.tsx` | Cleaner application, jobs, schedule, photos |
@@ -79,7 +80,7 @@ A request that nobody takes within an hour after its start time is cancelled. Th
 - Pulling down stretches only the scrolling part, and headers above it stay. Put `data-still` on a header that is inside it, as on Home. A `fixed` element inside the scrolling part would move too, so draw it on `document.body`, as `FloatingAdd` does.
 - Give a long form in a `Sheet` the `keep` prop, so a tap outside can’t lose what was typed.
 - Empty lists use `Empty`: one large icon, one small icon, a title and what to do next, in the middle of the space (`emptyPage`, `emptyCard`).
-- Signed-in screens fill the window: no phone frame on desktop. Use `sm:wide` for lists and `sm:slim` for reading and forms. Login screens stay a centred card.
+- Signed-in screens fill the window: no phone frame on desktop. Use `sm:wide` for lists and `sm:slim` for reading and forms. The pages before logging in (`Split`) show the form on the left and a photo on the right from 1024 px, and a centred card on tablets.
 - Phones and tablets use a floating white glass bar at the bottom: no coloured glass. The yellow highlight covers the icon and its label. On desktop, everyone has a side menu.
 - Screens that hold pop-ups use `overflow-clip`, not `overflow-hidden`. Otherwise the whole page jumps when a pop-up opens.
 - Hover effects must not flicker between items, so put spacing inside the link, not between links.

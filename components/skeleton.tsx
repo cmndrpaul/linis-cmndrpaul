@@ -1,3 +1,5 @@
+import { Split } from "./split";
+
 /** Grey shapes shown while a page loads. No hooks here, so loading.tsx files can use them too. */
 const Bone = ({ className }: { className: string }) => <span className={`block rounded-xl bg-line/70 ${className}`} />;
 const pulse = "motion-safe:animate-pulse";
@@ -35,12 +37,12 @@ export function JobsSkeleton() {
 /** Login and sign-up before they have loaded. */
 export function FormSkeleton() {
   return (
-    <div className="stage"><div className="phone" role="status" aria-label="Loading">
-      <div className={`flex h-full flex-col px-4 pb-[66px] min-[520px]:pb-6 roomy:px-8 roomy:pb-32 roomy:pt-5 ${pulse}`}>
+    <Split><div className="phone" role="status" aria-label="Loading">
+      <div className={`flex h-full flex-col px-4 pb-[66px] min-[520px]:pb-6 roomy:px-8 roomy:pb-32 roomy:pt-5 lg:mx-auto lg:w-[27rem] lg:justify-center lg:gap-5 lg:px-4! lg:py-0! ${pulse}`}>
         <div className="mt-2.5 flex h-14 shrink-0 items-center gap-2"><Bone className="size-11 rounded-full!" /><Bone className="h-6 w-40" /></div>
-        <div className="my-auto grid gap-3 roomy:gap-5 roomy:pt-5"><Bone className="h-12 rounded-full!" /><Bone className="h-16" /><Bone className="h-16" /><Bone className="h-12 rounded-full!" /></div>
+        <div className="my-auto grid gap-3 roomy:gap-5 roomy:pt-5 lg:my-0 lg:gap-4! lg:pt-0!"><Bone className="h-12 rounded-full!" /><Bone className="h-16" /><Bone className="h-16" /><Bone className="h-12 rounded-full!" /></div>
       </div>
-    </div></div>
+    </div></Split>
   );
 }
 

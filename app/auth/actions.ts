@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
 
-export type FormState = { error?: string; name?: string; email?: string; verify?: boolean } | null;
+export type FormState = { error?: string; name?: string; email?: string; verify?: boolean; remember?: boolean } | null;
 const text = (f: FormData, k: string) => { const v = f.get(k); return typeof v === "string" ? v : ""; };
 const after = (f: FormData) => (text(f, "as") === "cleaner" ? "/cleaner/apply" : "/start");
 
@@ -22,11 +22,13 @@ export async function signUp(_: FormState, f: FormData): Promise<FormState> {
 
 export async function signIn(_: FormState, f: FormData): Promise<FormState> {
   const email = text(f, "email").trim().toLowerCase(), password = text(f, "password");
-  if (!email || !password) return { email, error: "Enter your email and password." };
-  const { error } = await auth.signIn.email({ email, password });
+  // Ticked: logged in for 7 days. Otherwise until the browser closes, or a day at most.
+  const remember = f.get("remember") === "on";
+  if (!email || !password) return { email, remember, error: "Enter your email and password." };
+  const { error } = await auth.signIn.email({ email, password, rememberMe: remember });
   if (error?.code === "email_not_confirmed") return { email, verify: true };
   if (error && error.status !== 401 && error.status !== 429) console.error("Login failed:", error.status, error.code); // never the email or password
-  if (error) return { email, error: error.status === 401 || /invalid/i.test(error.message ?? "") ? "Wrong email or password." : error.status === 429 ? "Too many tries. Wait a minute, then try again." : "We couldn’t log you in. Please try again." };
+  if (error) return { email, remember, error: error.status === 401 || /invalid/i.test(error.message ?? "") ? "Wrong email or password." : error.status === 429 ? "Too many tries. Wait a minute, then try again." : "We couldn’t log you in. Please try again." };
   redirect(after(f));
 }
 
